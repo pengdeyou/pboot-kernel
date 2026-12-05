@@ -7,10 +7,9 @@ import warnings
 from collections.abc import Callable, MutableMapping
 from typing import Any
 
-import anyio.from_thread
-import anyio.to_thread
-from anyio.abc import ObjectReceiveStream, ObjectSendStream
-
+import pboot.aio.from_thread
+import pboot.aio.to_thread
+from pboot.aio.abc import ObjectReceiveStream, ObjectSendStream
 from pboot.kernel._utils import create_collapsing_task_group
 from pboot.kernel.exceptions import StarletteDeprecationWarning
 from pboot.kernel.types import Receive, Scope, Send
@@ -94,7 +93,7 @@ class WSGIResponder:
         self.scope = scope
         self.status = None
         self.response_headers = None
-        self.stream_send, self.stream_receive = anyio.create_memory_object_stream(math.inf)
+        self.stream_send, self.stream_receive = pboot.aio.create_memory_object_stream(math.inf)
         self.response_started = False
         self.exc_info: Any = None
 
@@ -110,7 +109,7 @@ class WSGIResponder:
         async with create_collapsing_task_group() as task_group:
             task_group.start_soon(self.sender, send)
             async with self.stream_send:
-                await anyio.to_thread.run_sync(self.wsgi, environ, self.start_response)
+                await pboot.aio.to_thread.run_sync(self.wsgi, environ, self.start_response)
         if self.exc_info is not None:
             raise self.exc_info[0].with_traceback(self.exc_info[1], self.exc_info[2])
 
@@ -134,7 +133,7 @@ class WSGIResponder:
                 (name.strip().encode("ascii").lower(), value.strip().encode("ascii"))
                 for name, value in response_headers
             ]
-            anyio.from_thread.run(
+            pboot.aio.from_thread.run(
                 self.stream_send.send,
                 {
                     "type": "http.response.start",
@@ -149,9 +148,9 @@ class WSGIResponder:
         start_response: Callable[..., Any],
     ) -> None:
         for chunk in self.app(environ, start_response):
-            anyio.from_thread.run(
+            pboot.aio.from_thread.run(
                 self.stream_send.send,
                 {"type": "http.response.body", "body": chunk, "more_body": True},
             )
 
-        anyio.from_thread.run(self.stream_send.send, {"type": "http.response.body", "body": b""})
+        pboot.aio.from_thread.run(self.stream_send.send, {"type": "http.response.body", "body": b""})

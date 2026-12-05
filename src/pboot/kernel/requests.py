@@ -7,12 +7,11 @@ from contextlib import aclosing
 from http import cookies as http_cookies
 from typing import TYPE_CHECKING, Any, Generic, NoReturn, cast
 
-import anyio
-
+import pboot.aio
+from pboot.kernel._multipart import parse_options_header
 from pboot.kernel._utils import AwaitableOrContextManager, AwaitableOrContextManagerWrapper
 from pboot.kernel.datastructures import URL, Address, FormData, Headers, QueryParams, State
 from pboot.kernel.exceptions import HTTPException
-from pboot.kernel._multipart import parse_options_header
 from pboot.kernel.formparsers import FormParser, MultiPartException, MultiPartParser
 from pboot.kernel.types import Message, Receive, Scope, Send
 
@@ -325,7 +324,7 @@ class Request(HTTPConnection[StateT]):
             message: Message = {}
 
             # If message isn't immediately available, move on
-            with anyio.CancelScope() as cs:
+            with pboot.aio.CancelScope() as cs:
                 cs.cancel()
                 message = await self._receive()
 

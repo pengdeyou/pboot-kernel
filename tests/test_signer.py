@@ -10,8 +10,8 @@ import pytest
 
 from pboot.kernel._signer import (
     BadSignature,
-    Signer,
     SignatureExpired,
+    Signer,
     TimestampSigner,
     URLSafeSerializer,
     URLSafeTimedSerializer,

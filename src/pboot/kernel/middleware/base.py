@@ -4,8 +4,7 @@ from collections.abc import AsyncGenerator, AsyncIterable, Awaitable, Callable, 
 from contextlib import aclosing
 from typing import Any, TypeVar
 
-import anyio
-
+import pboot.aio
 from pboot.kernel._utils import create_collapsing_task_group
 from pboot.kernel.requests import ClientDisconnect, Request
 from pboot.kernel.responses import Response
@@ -105,7 +104,7 @@ class BaseHTTPMiddleware:
 
         request = _CachedRequest(scope, receive, send)
         wrapped_receive = request.wrapped_receive
-        response_sent = anyio.Event()
+        response_sent = pboot.aio.Event()
         app_exc: Exception | None = None
         exception_already_raised = False
 
@@ -114,7 +113,7 @@ class BaseHTTPMiddleware:
                 if response_sent.is_set():
                     return {"type": "http.disconnect"}
 
-                async with anyio.create_task_group() as task_group:
+                async with pboot.aio.create_task_group() as task_group:
 
                     async def wrap(func: Callable[[], Awaitable[T]]) -> T:
                         result = await func()
@@ -132,7 +131,7 @@ class BaseHTTPMiddleware:
             async def send_no_error(message: Message) -> None:
                 try:
                     await send_stream.send(message)
-                except anyio.BrokenResourceError:
+                except pboot.aio.BrokenResourceError:
                     # recv_stream has been closed, i.e. response_sent has been set.
                     return
 
@@ -163,18 +162,18 @@ class BaseHTTPMiddleware:
                         await send(message)
                         continue
                     break
-            except anyio.EndOfStream:
+            except pboot.aio.EndOfStream:
                 if app_exc is not None:
                     nonlocal exception_already_raised
                     exception_already_raised = True
-                    # Prevent `anyio.EndOfStream` from polluting app exception context.
+                    # Prevent `pboot.aio.EndOfStream` from polluting app exception context.
                     # If both cause and context are None then the context is suppressed
-                    # and `anyio.EndOfStream` is not present in the exception traceback.
+                    # and `pboot.aio.EndOfStream` is not present in the exception traceback.
                     # If exception cause is not None then it is propagated with
                     # reraising here.
                     # If exception has no cause but has context set then the context is
                     # propagated as a cause with the reraise. This is necessary in order
-                    # to prevent `anyio.EndOfStream` from polluting the exception
+                    # to prevent `pboot.aio.EndOfStream` from polluting the exception
                     # context.
                     raise app_exc from app_exc.__cause__ or app_exc.__context__
                 raise RuntimeError("No response returned.")
@@ -197,7 +196,7 @@ class BaseHTTPMiddleware:
             response.raw_headers = message.get("headers", [])
             return response
 
-        send_stream, recv_stream = anyio.create_memory_object_stream[Message]()
+        send_stream, recv_stream = pboot.aio.create_memory_object_stream[Message]()
         with recv_stream, send_stream:
             async with create_collapsing_task_group() as task_group:
                 response = await self.dispatch_func(request, call_next)

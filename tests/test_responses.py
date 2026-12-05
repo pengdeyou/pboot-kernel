@@ -11,12 +11,12 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from typing import Any, Literal
 
-import anyio
-from pboot.kernel._testclient_http import ASGITransport, AsyncClient
+import pboot.aio
 import pytest
 from python_multipart import MultipartParser
 
 from pboot.kernel import status
+from pboot.kernel._testclient_http import ASGITransport, AsyncClient
 from pboot.kernel.background import BackgroundTask
 from pboot.kernel.datastructures import Headers
 from pboot.kernel.requests import ClientDisconnect, Request
@@ -110,7 +110,7 @@ def test_streaming_response(test_client_factory: TestClientFactory) -> None:
                 yield str(i)
                 if i != maximum:
                     yield ", "
-                await anyio.sleep(0)
+                await pboot.aio.sleep(0)
 
         async def numbers_for_cleanup(start: int = 1, stop: int = 5) -> None:
             nonlocal filled_by_bg_task
@@ -225,7 +225,7 @@ def test_file_response(tmp_path: Path, test_client_factory: TestClientFactory) -
             yield str(i)
             if i != maximum:
                 yield ", "
-            await anyio.sleep(0)
+            await pboot.aio.sleep(0)
 
     async def numbers_for_cleanup(start: int = 1, stop: int = 5) -> None:
         nonlocal filled_by_bg_task
@@ -414,18 +414,18 @@ async def test_file_response_with_pathsend(tmpdir: Path) -> None:
 
 
 @pytest.fixture
-def file_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, list[anyio.AsyncFile[bytes]]]:
+def file_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, list[pboot.aio.AsyncFile[bytes]]]:
     path = tmp_path / "file.bin"
     path.write_bytes(b"x" * (8 * FileResponse.chunk_size))
-    files: list[anyio.AsyncFile[bytes]] = []
-    open_file = anyio.open_file
+    files: list[pboot.aio.AsyncFile[bytes]] = []
+    open_file = pboot.aio.open_file
 
-    async def track_open_file(path: str | os.PathLike[str], mode: Literal["rb"]) -> anyio.AsyncFile[bytes]:
+    async def track_open_file(path: str | os.PathLike[str], mode: Literal["rb"]) -> pboot.aio.AsyncFile[bytes]:
         file = await open_file(path, mode=mode)
         files.append(file)
         return file
 
-    monkeypatch.setattr(anyio, "open_file", track_open_file)
+    monkeypatch.setattr(pboot.aio, "open_file", track_open_file)
     return path, files
 
 
@@ -442,12 +442,12 @@ def scope(request: pytest.FixtureRequest) -> Scope:
 @pytest.mark.anyio
 @pytest.mark.parametrize("spec_version", [None, "2.3"])
 async def test_file_response_stops_on_disconnect(
-    file_path: tuple[Path, list[anyio.AsyncFile[bytes]]], scope: Scope, spec_version: str | None
+    file_path: tuple[Path, list[pboot.aio.AsyncFile[bytes]]], scope: Scope, spec_version: str | None
 ) -> None:
     path, files = file_path
     if spec_version is not None:
         scope["asgi"] = {"spec_version": spec_version}
-    disconnected = anyio.Event()
+    disconnected = pboot.aio.Event()
     received_request = False
     submitted = 0
     background_ran = False
@@ -466,16 +466,16 @@ async def test_file_response_stops_on_disconnect(
             submitted += len(message["body"])
             if submitted >= FileResponse.chunk_size:
                 disconnected.set()
-                await anyio.sleep_forever()
+                await pboot.aio.sleep_forever()
 
     async def cleanup() -> None:
         nonlocal background_ran
         assert len(files) == 1
         assert files[0].closed
-        await anyio.sleep(0)
+        await pboot.aio.sleep(0)
         background_ran = True
 
-    with anyio.fail_after(5):
+    with pboot.aio.fail_after(5):
         await FileResponse(path, background=BackgroundTask(cleanup))(scope, receive, send)
 
     assert disconnected.is_set()
@@ -485,26 +485,26 @@ async def test_file_response_stops_on_disconnect(
 @pytest.mark.anyio
 @pytest.mark.parametrize("spec_version", ["2.3", "2.4"])
 async def test_file_response_closes_on_cancellation(
-    file_path: tuple[Path, list[anyio.AsyncFile[bytes]]], scope: Scope, spec_version: str
+    file_path: tuple[Path, list[pboot.aio.AsyncFile[bytes]]], scope: Scope, spec_version: str
 ) -> None:
     path, files = file_path
     scope["asgi"] = {"spec_version": spec_version}
 
     async def receive() -> Message:
-        await anyio.sleep_forever()
+        await pboot.aio.sleep_forever()
         pytest.fail("The disconnect listener should be cancelled")  # pragma: no cover - sleep never returns
 
     async def send(message: Message) -> None:
         if message["type"] == "http.response.body":
             cancel_scope.cancel()
-            await anyio.sleep_forever()
+            await pboot.aio.sleep_forever()
 
     async def cleanup() -> None:
         pytest.fail(
             "Background tasks should not run after external cancellation"
         )  # pragma: no cover - failure sentinel
 
-    with anyio.fail_after(5), anyio.CancelScope() as cancel_scope:
+    with pboot.aio.fail_after(5), pboot.aio.CancelScope() as cancel_scope:
         await FileResponse(path, background=BackgroundTask(cleanup))(scope, receive, send)
 
     assert cancel_scope.cancelled_caught
@@ -515,7 +515,7 @@ async def test_file_response_closes_on_cancellation(
 @pytest.mark.anyio
 @pytest.mark.parametrize("spec_version", ["2.3", "2.4"])
 async def test_file_response_closes_on_send_error(
-    file_path: tuple[Path, list[anyio.AsyncFile[bytes]]], scope: Scope, spec_version: str
+    file_path: tuple[Path, list[pboot.aio.AsyncFile[bytes]]], scope: Scope, spec_version: str
 ) -> None:
     path, files = file_path
     scope["asgi"] = {"spec_version": spec_version}
@@ -523,14 +523,14 @@ async def test_file_response_closes_on_send_error(
 
     async def receive() -> Message:
         assert spec_version != "2.4"
-        await anyio.sleep_forever()
+        await pboot.aio.sleep_forever()
         pytest.fail("The disconnect listener should be cancelled")  # pragma: no cover - sleep never returns
 
     async def send(message: Message) -> None:
         if message["type"] == "http.response.body":
             raise error
 
-    with anyio.fail_after(5), pytest.raises(OSError) as exc:
+    with pboot.aio.fail_after(5), pytest.raises(OSError) as exc:
         await FileResponse(path)(scope, receive, send)
 
     assert exc.value is error
@@ -782,7 +782,7 @@ def test_streaming_response_memoryview(test_client_factory: TestClientFactory) -
 async def test_streaming_response_stops_if_receiving_http_disconnect() -> None:
     streamed = 0
 
-    disconnected = anyio.Event()
+    disconnected = pboot.aio.Event()
 
     async def receive_disconnect() -> Message:
         await disconnected.wait()
@@ -799,12 +799,12 @@ async def test_streaming_response_stops_if_receiving_http_disconnect() -> None:
     async def stream_indefinitely() -> AsyncIterator[bytes]:
         while True:
             # Need a sleep for the event loop to switch to another task
-            await anyio.sleep(0)
+            await pboot.aio.sleep(0)
             yield b"chunk "
 
     response = StreamingResponse(content=stream_indefinitely())
 
-    with anyio.move_on_after(1) as cancel_scope:
+    with pboot.aio.move_on_after(1) as cancel_scope:
         await response({"type": "http"}, receive_disconnect, send)
     assert not cancel_scope.cancel_called, "Content streaming should stop itself."
 
@@ -828,13 +828,13 @@ async def test_streaming_response_on_client_disconnects() -> None:
 
     async def stream_indefinitely() -> AsyncGenerator[bytes, None]:
         while True:
-            await anyio.sleep(0)
+            await pboot.aio.sleep(0)
             yield b"chunk"
 
     stream = stream_indefinitely()
     response = StreamingResponse(content=stream)
 
-    with anyio.move_on_after(1) as cancel_scope:
+    with pboot.aio.move_on_after(1) as cancel_scope:
         with pytest.raises(ClientDisconnect):
             await response({"type": "http", "asgi": {"spec_version": "2.4"}}, receive_disconnect, send)
     assert not cancel_scope.cancel_called, "Content streaming should stop itself."
@@ -1203,7 +1203,7 @@ async def test_file_response_multi_small_chunk_size(readme_file: Path) -> None:
     start_message: dict[str, Any] = {}
 
     async def receive() -> Message:
-        await anyio.sleep_forever()
+        await pboot.aio.sleep_forever()
         pytest.fail("The disconnect listener should be cancelled")  # pragma: no cover - sleep never returns
 
     async def send(message: Message) -> None:
@@ -1212,7 +1212,7 @@ async def test_file_response_multi_small_chunk_size(readme_file: Path) -> None:
         elif message["type"] == "http.response.body":  # pragma: no branch
             received_chunks.append(message["body"])
 
-    with anyio.fail_after(5):
+    with pboot.aio.fail_after(5):
         await app({"type": "http", "method": "get", "headers": [(b"range", b"bytes=0-15,20-35,35-50")]}, receive, send)
     assert start_message["status"] == 206
 
@@ -1259,7 +1259,7 @@ async def test_file_response_multi_range_unexpected_eof(tmp_path: Path) -> None:
     transport = ASGITransport(app=response)
     async with AsyncClient(transport=transport, base_url="http://testserver") as client:
         with (
-            anyio.fail_after(1),
+            pboot.aio.fail_after(1),
             pytest.raises(
                 RuntimeError,
                 match=re.escape(f"File at path {path} is shorter than expected."),

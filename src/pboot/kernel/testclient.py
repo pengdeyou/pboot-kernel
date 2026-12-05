@@ -9,32 +9,29 @@ from collections.abc import Awaitable, Callable, Generator, Iterable, Mapping, S
 from concurrent.futures import Future, wait as wait_futures
 from contextlib import AbstractContextManager
 from types import GeneratorType
-from typing import TYPE_CHECKING, Any, Literal, Self, TypedDict, TypeGuard, cast
+from typing import Any, Literal, Self, TypedDict, TypeGuard, cast
 from urllib.parse import unquote, urljoin
 
-import anyio
-import anyio.abc
-import anyio.from_thread
-from anyio.streams.stapled import StapledObjectStream
-
+import pboot.aio
+import pboot.aio.abc
+import pboot.aio.from_thread
+from pboot.aio.streams.stapled import StapledObjectStream
 from pboot.kernel._testclient_http import (
+    URL,
     USE_CLIENT_DEFAULT,
     BaseTransport,
     ByteStream,
     Client,
-    Cookies,
-    Headers,
     Request as HTTPRequest,
     Response as HTTPResponse,
     SyncByteStream,
-    URL,
 )
 from pboot.kernel._utils import is_async_callable
 from pboot.kernel.exceptions import StarletteDeprecationWarning
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 from pboot.kernel.websockets import WebSocketDisconnect
 
-_PortalFactoryType = Callable[[], AbstractContextManager[anyio.from_thread.BlockingPortal]]
+_PortalFactoryType = Callable[[], AbstractContextManager[pboot.aio.from_thread.BlockingPortal]]
 
 ASGIInstance = Callable[[Receive, Send], Awaitable[None]]
 ASGI2App = Callable[[Scope], ASGIInstance]
@@ -114,20 +111,20 @@ class WebSocketTestSession:
     def __exit__(self, *args: Any) -> bool | None:
         return self.exit_stack.__exit__(*args)
 
-    async def _run(self, *, task_status: anyio.abc.TaskStatus[anyio.CancelScope]) -> None:
+    async def _run(self, *, task_status: pboot.aio.abc.TaskStatus[pboot.aio.CancelScope]) -> None:
         """
         The sub-thread in which the websocket session runs.
         """
-        send_tx, send_rx = anyio.create_memory_object_stream[Message](math.inf)
-        receive_tx, receive_rx = anyio.create_memory_object_stream[Message](math.inf)
-        with send_tx, send_rx, receive_tx, receive_rx, anyio.CancelScope() as cs:
+        send_tx, send_rx = pboot.aio.create_memory_object_stream[Message](math.inf)
+        receive_tx, receive_rx = pboot.aio.create_memory_object_stream[Message](math.inf)
+        with send_tx, send_rx, receive_tx, receive_rx, pboot.aio.CancelScope() as cs:
             self._receive_tx = receive_tx
             self._send_rx = send_rx
             task_status.started(cs)
             await self.app(self.scope, receive_rx.receive, send_tx.send)
 
             # wait for cs.cancel to be called before closing streams
-            await anyio.sleep_forever()
+            await pboot.aio.sleep_forever()
 
     def _raise_on_close(self, message: Message) -> None:
         if message["type"] == "websocket.close":
@@ -289,7 +286,7 @@ class _TestClientTransport(BaseTransport):
         body_complete = False
         trailers_expected = False
         trailers: list[tuple[bytes, bytes]] = []
-        response_complete: anyio.Event
+        response_complete: pboot.aio.Event
         raw_kwargs: dict[str, Any] = {}
         debug_info: dict[str, Any] | None = None
 
@@ -368,7 +365,7 @@ class _TestClientTransport(BaseTransport):
             while True:
                 try:
                     body = portal.call(receive_body)
-                except anyio.EndOfStream:
+                except pboot.aio.EndOfStream:
                     break
                 if request.method != "HEAD" and body:
                     yield body
@@ -395,12 +392,12 @@ class _TestClientTransport(BaseTransport):
 
         with contextlib.ExitStack() as stack:
             portal = stack.enter_context(self.portal_factory())
-            response_available = portal.call(anyio.Event)
-            response_complete = portal.call(anyio.Event)
-            body_tx, body_rx = portal.call(anyio.create_memory_object_stream[tuple[bytes, bool]], 0)
+            response_available = portal.call(pboot.aio.Event)
+            response_complete = portal.call(pboot.aio.Event)
+            body_tx, body_rx = portal.call(pboot.aio.create_memory_object_stream[tuple[bytes, bool]], 0)
             stack.callback(body_tx.close)
             stack.callback(body_rx.close)
-            cancel_scope = portal.call(anyio.CancelScope)
+            cancel_scope = portal.call(pboot.aio.CancelScope)
             app_task: Future[None] | None = None
             stack.push(close_app)
             app_task = portal.start_task_soon(run_app)
@@ -431,7 +428,7 @@ class _TestClientTransport(BaseTransport):
 class TestClient(Client):
     __test__ = False
     task: Future[None]
-    portal: anyio.from_thread.BlockingPortal | None = None
+    portal: pboot.aio.from_thread.BlockingPortal | None = None
 
     def __init__(
         self,
@@ -474,11 +471,11 @@ class TestClient(Client):
         )
 
     @contextlib.contextmanager
-    def _portal_factory(self) -> Generator[anyio.from_thread.BlockingPortal, None, None]:
+    def _portal_factory(self) -> Generator[pboot.aio.from_thread.BlockingPortal, None, None]:
         if self.portal is not None:
             yield self.portal
         else:
-            with anyio.from_thread.start_blocking_portal(**self.async_backend) as portal:
+            with pboot.aio.from_thread.start_blocking_portal(**self.async_backend) as portal:
                 yield portal
 
     def request(  # type: ignore[override]
@@ -547,14 +544,16 @@ class TestClient(Client):
 
     def __enter__(self) -> Self:
         with contextlib.ExitStack() as stack:
-            self.portal = portal = stack.enter_context(anyio.from_thread.start_blocking_portal(**self.async_backend))
+            self.portal = portal = stack.enter_context(
+                pboot.aio.from_thread.start_blocking_portal(**self.async_backend)
+            )
 
             @stack.callback
             def reset_portal() -> None:
                 self.portal = None
 
-            send = anyio.create_memory_object_stream[Message | None](math.inf)
-            receive = anyio.create_memory_object_stream[Message](math.inf)
+            send = pboot.aio.create_memory_object_stream[Message | None](math.inf)
+            receive = pboot.aio.create_memory_object_stream[Message](math.inf)
             for channel in (*send, *receive):
                 stack.callback(channel.close)
             self.stream_send = StapledObjectStream(*send)

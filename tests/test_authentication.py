@@ -9,7 +9,13 @@ from urllib.parse import urlencode
 import pytest
 
 from pboot.kernel.applications import Starlette
-from pboot.kernel.authentication import AuthCredentials, AuthenticationBackend, AuthenticationError, SimpleUser, requires
+from pboot.kernel.authentication import (
+    AuthCredentials,
+    AuthenticationBackend,
+    AuthenticationError,
+    SimpleUser,
+    requires,
+)
 from pboot.kernel.endpoints import HTTPEndpoint
 from pboot.kernel.middleware import Middleware
 from pboot.kernel.middleware.authentication import AuthenticationMiddleware

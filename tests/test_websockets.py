@@ -3,9 +3,9 @@ from collections.abc import AsyncGenerator, MutableMapping
 from pathlib import Path
 from typing import Any
 
-import anyio
+import pboot.aio
 import pytest
-from anyio.abc import ObjectReceiveStream, ObjectSendStream
+from pboot.aio.abc import ObjectReceiveStream, ObjectSendStream
 
 from pboot.kernel import status
 from pboot.kernel.responses import FileResponse, Response, StreamingResponse
@@ -211,7 +211,7 @@ def test_websocket_iter_json(test_client_factory: TestClientFactory) -> None:
 def test_websocket_concurrency_pattern(test_client_factory: TestClientFactory) -> None:
     stream_send: ObjectSendStream[MutableMapping[str, Any]]
     stream_receive: ObjectReceiveStream[MutableMapping[str, Any]]
-    stream_send, stream_receive = anyio.create_memory_object_stream()
+    stream_send, stream_receive = pboot.aio.create_memory_object_stream()
 
     async def reader(websocket: WebSocket) -> None:
         async with stream_send:
@@ -226,7 +226,7 @@ def test_websocket_concurrency_pattern(test_client_factory: TestClientFactory) -
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         websocket = WebSocket(scope, receive=receive, send=send)
         await websocket.accept()
-        async with anyio.create_task_group() as task_group:
+        async with pboot.aio.create_task_group() as task_group:
             task_group.start_soon(reader, websocket)
             await writer(websocket)
         await websocket.close()

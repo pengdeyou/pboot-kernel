@@ -17,12 +17,12 @@ import collections.abc as cabc
 import hashlib
 import hmac
 import json
-import struct
 import string
+import struct
 import time
 import typing as t
 import zlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 __all__ = [
     "BadData",
@@ -243,7 +243,7 @@ class TimestampSigner(Signer):
         return int(time.time())
 
     def timestamp_to_datetime(self, ts: int) -> datetime:
-        return datetime.fromtimestamp(ts, tz=timezone.utc)
+        return datetime.fromtimestamp(ts, tz=UTC)
 
     def sign(self, value: str | bytes) -> bytes:
         value = want_bytes(value)

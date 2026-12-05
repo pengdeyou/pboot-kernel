@@ -3,9 +3,8 @@ from __future__ import annotations
 import zlib
 from typing import NoReturn
 
-import anyio.lowlevel
-import anyio.to_thread
-
+import pboot.aio.lowlevel
+import pboot.aio.to_thread
 from pboot.kernel.datastructures import Headers, MutableHeaders
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -27,17 +26,19 @@ DEFAULT_EXCLUDED_CONTENT_TYPES = (
     "video/*",
 )
 
-_gzip_capacity_limiter: anyio.lowlevel.RunVar[anyio.CapacityLimiter] = anyio.lowlevel.RunVar("_gzip_capacity_limiter")
+_gzip_capacity_limiter: pboot.aio.lowlevel.RunVar[pboot.aio.CapacityLimiter] = (
+    pboot.aio.lowlevel.RunVar("_gzip_capacity_limiter")
+)
 
 
-def _get_gzip_capacity_limiter() -> anyio.CapacityLimiter:
+def _get_gzip_capacity_limiter() -> pboot.aio.CapacityLimiter:
     """Return the capacity limiter used for worker-thread GZip compression."""
     try:
         return _gzip_capacity_limiter.get()
     except LookupError:
         # Keep gzip compression isolated from AnyIO's default worker-thread
         # capacity limiter while matching its default concurrency.
-        limiter = anyio.CapacityLimiter(40)
+        limiter = pboot.aio.CapacityLimiter(40)
         _gzip_capacity_limiter.set(limiter)
         return limiter
 
@@ -213,7 +214,7 @@ class GZipResponder(IdentityResponder):
         if len(body) >= self.thread_minimum_size:
             # Compressing large chunks inline would block the event loop.
             limiter = _get_gzip_capacity_limiter()
-            return await anyio.to_thread.run_sync(self._compress_body, body, more_body, limiter=limiter)
+            return await pboot.aio.to_thread.run_sync(self._compress_body, body, more_body, limiter=limiter)
         return self._compress_body(body, more_body)
 
     def _compress_body(self, body: bytes, more_body: bool) -> bytes:

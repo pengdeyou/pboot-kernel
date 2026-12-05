@@ -4,7 +4,7 @@ import hashlib
 import zlib
 from pathlib import Path
 
-import anyio
+import pboot.aio
 import pytest
 
 from pboot.kernel.applications import Starlette
@@ -524,7 +524,7 @@ def test_gzip_excluded_content_type_trailers(test_client_factory: TestClientFact
 @pytest.mark.anyio
 async def test_gzip_sends_response_start_before_first_body_when_not_compressed() -> None:
     events: list[Message] = []
-    start_sent = anyio.Event()
+    start_sent = pboot.aio.Event()
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream")]})
@@ -540,7 +540,7 @@ async def test_gzip_sends_response_start_before_first_body_when_not_compressed()
 
     scope: Scope = {"type": "http", "method": "GET", "path": "/", "headers": [(b"accept-encoding", b"gzip")]}
 
-    with anyio.fail_after(1):
+    with pboot.aio.fail_after(1):
         await GZipMiddleware(app)(scope, receive, send)
 
     assert [event["type"] for event in events] == ["http.response.start", "http.response.body"]

@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 from contextvars import ContextVar
 
-import anyio
+import pboot.aio
 import pytest
 
 from pboot.kernel.applications import Starlette
@@ -14,15 +14,15 @@ from tests.types import TestClientFactory
 
 @pytest.mark.anyio
 async def test_run_until_first_complete() -> None:
-    task1_finished = anyio.Event()
-    task2_finished = anyio.Event()
+    task1_finished = pboot.aio.Event()
+    task2_finished = pboot.aio.Event()
 
     async def task1() -> None:
         task1_finished.set()
 
     async def task2() -> None:
         await task1_finished.wait()
-        await anyio.sleep(0)  # pragma: no cover
+        await pboot.aio.sleep(0)  # pragma: no cover
         task2_finished.set()  # pragma: no cover
 
     await run_until_first_complete((task1, {}), (task2, {}))

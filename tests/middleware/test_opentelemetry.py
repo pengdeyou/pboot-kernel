@@ -10,13 +10,13 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind, StatusCode
 
+from pboot.kernel._testclient_http import ASGITransport, AsyncClient
 from pboot.kernel.applications import Starlette
 from pboot.kernel.middleware import Middleware
 from pboot.kernel.middleware.opentelemetry import OpenTelemetryMiddleware
 from pboot.kernel.requests import Request
 from pboot.kernel.responses import PlainTextResponse
 from pboot.kernel.routing import BaseRoute, Host, Match, Mount, Route, Router, WebSocketRoute
-from pboot.kernel._testclient_http import ASGITransport, AsyncClient
 from pboot.kernel.testclient import TestClient
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 from pboot.kernel.websockets import WebSocket

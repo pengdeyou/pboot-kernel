@@ -1,6 +1,6 @@
 [project]
 name = "pboot-kernel"
-version = "3.2.0"
+version = "3.3.0"
 description = "The ASGI kernel that ships with pboot — a Starlette 1.10.0 fork."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -19,7 +19,7 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "anyio>=4.0.0,<5",
+    "pboot-aio>=4.16.1",
     "pboot-typing>=1.0.0",
 ]
 

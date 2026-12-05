@@ -16,9 +16,8 @@ from secrets import token_hex
 from typing import Any, Literal
 from urllib.parse import quote
 
-import anyio
-import anyio.to_thread
-
+import pboot.aio
+import pboot.aio.to_thread
 from pboot.kernel._utils import create_collapsing_task_group
 from pboot.kernel.background import BackgroundTask
 from pboot.kernel.concurrency import iterate_in_threadpool
@@ -352,7 +351,7 @@ class FileResponse(Response):
 
         if self.stat_result is None:
             try:
-                stat_result = await anyio.to_thread.run_sync(os.stat, self.path)
+                stat_result = await pboot.aio.to_thread.run_sync(os.stat, self.path)
                 self.set_stat_headers(stat_result)
             except FileNotFoundError:
                 raise RuntimeError(f"File at path {self.path} does not exist.")
@@ -412,15 +411,15 @@ class FileResponse(Response):
         if self.background is not None:
             await self.background()
 
-    # TODO: Remove this wrapper once minimum AnyIO includes https://github.com/agronholm/anyio/pull/1314.
+    # TODO: Remove this wrapper once minimum AnyIO includes https://github.com/agronholm/pboot.aio/pull/1314.
     @asynccontextmanager
-    async def _open_file(self) -> AsyncIterator[anyio.AsyncFile[bytes]]:
-        file = await anyio.open_file(self.path, mode="rb")
+    async def _open_file(self) -> AsyncIterator[pboot.aio.AsyncFile[bytes]]:
+        file = await pboot.aio.open_file(self.path, mode="rb")
         try:
             yield file
         finally:
             # Closing must finish even when the transfer is cancelled.
-            with anyio.CancelScope(shield=True):
+            with pboot.aio.CancelScope(shield=True):
                 await file.aclose()
 
     async def _handle_simple(self, send: Send, send_header_only: bool, send_pathsend: bool) -> None:

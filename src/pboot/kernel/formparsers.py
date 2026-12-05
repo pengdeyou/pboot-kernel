@@ -6,7 +6,6 @@ from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from enum import Enum
 from tempfile import SpooledTemporaryFile
-from typing import TYPE_CHECKING
 from urllib.parse import unquote_plus
 
 from pboot.kernel.datastructures import FormData, Headers, UploadFile

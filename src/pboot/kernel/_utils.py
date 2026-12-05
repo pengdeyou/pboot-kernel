@@ -9,8 +9,7 @@ from dataclasses import dataclass
 from ipaddress import AddressValueError, IPv6Address
 from typing import Any, Generic, Protocol, TypeVar, overload
 
-import anyio.abc
-
+import pboot.aio.abc
 from pboot.kernel.types import Scope
 
 if sys.version_info >= (3, 13):  # pragma: no cover
@@ -99,9 +98,9 @@ class AwaitableOrContextManagerWrapper(Generic[SupportsAsyncCloseType]):
 
 
 @asynccontextmanager
-async def create_collapsing_task_group() -> AsyncGenerator[anyio.abc.TaskGroup, None]:
+async def create_collapsing_task_group() -> AsyncGenerator[pboot.aio.abc.TaskGroup, None]:
     try:
-        async with anyio.create_task_group() as tg:
+        async with pboot.aio.create_task_group() as tg:
             yield tg
     except BaseExceptionGroup as excs:
         if len(excs.exceptions) != 1:

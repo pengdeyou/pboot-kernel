@@ -1,3 +1,12 @@
+## 3.3.0
+
+-   `anyio` is replaced by `pboot-aio`, the in-house fork of AnyIO 4.16.1 that
+    lives at `pboot.aio`. `import anyio` became `import pboot.aio` across the
+    thirteen modules that used it, and the dependency is now
+    `pboot-aio>=4.16.1` instead of `anyio`.
+-   Behaviour is unchanged: the fork is AnyIO's code with the package path and
+    the dependency list rewritten.
+
 ## 3.2.0
 
 -   ``itsdangerous`` is no longer a dependency. `pboot/kernel/_signer.py`

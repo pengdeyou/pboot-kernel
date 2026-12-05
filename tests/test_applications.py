@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import TypedDict
 
-import anyio.from_thread
+import pboot.aio.from_thread
 import pytest
 
 from pboot.kernel import status
@@ -98,7 +98,7 @@ async def websocket_state(websocket: WebSocket[CustomState]) -> None:
 
 
 def custom_ws_exception_handler(websocket: WebSocket, exc: CustomWSException) -> None:
-    anyio.from_thread.run(websocket.close, status.WS_1013_TRY_AGAIN_LATER)
+    pboot.aio.from_thread.run(websocket.close, status.WS_1013_TRY_AGAIN_LATER)
 
 
 class CustomState(TypedDict):

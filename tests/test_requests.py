@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from typing import Any
 from unittest.mock import AsyncMock
 
-import anyio
+import pboot.aio
 import pytest
 
 from pboot.kernel.datastructures import URL, Address, State
@@ -257,7 +257,7 @@ def test_request_disconnect(
 
     scope = {"type": "http", "method": "POST", "path": "/"}
     with pytest.raises(ClientDisconnect):
-        anyio.run(
+        pboot.aio.run(
             app,  # type: ignore
             scope,
             receiver,

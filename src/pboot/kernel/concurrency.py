@@ -5,8 +5,7 @@ import warnings
 from collections.abc import AsyncIterator, Callable, Coroutine, Iterable, Iterator
 from typing import ParamSpec, TypeVar
 
-import anyio.to_thread
-
+import pboot.aio.to_thread
 from pboot.kernel.exceptions import StarletteDeprecationWarning
 
 P = ParamSpec("P")
@@ -19,7 +18,7 @@ async def run_until_first_complete(*args: tuple[Callable, dict]) -> None:  # typ
         StarletteDeprecationWarning,
     )
 
-    async with anyio.create_task_group() as task_group:
+    async with pboot.aio.create_task_group() as task_group:
 
         async def run(func: Callable[[], Coroutine]) -> None:  # type: ignore[type-arg]
             await func()
@@ -31,7 +30,7 @@ async def run_until_first_complete(*args: tuple[Callable, dict]) -> None:  # typ
 
 async def run_in_threadpool(func: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
     func = functools.partial(func, *args, **kwargs)
-    return await anyio.to_thread.run_sync(func)
+    return await pboot.aio.to_thread.run_sync(func)
 
 
 class _StopIteration(Exception):
@@ -54,6 +53,6 @@ async def iterate_in_threadpool(
     as_iterator = iter(iterator)
     while True:
         try:
-            yield await anyio.to_thread.run_sync(_next, as_iterator)
+            yield await pboot.aio.to_thread.run_sync(_next, as_iterator)
         except _StopIteration:
             break

@@ -12,16 +12,16 @@ asynchronous client that talks ASGI directly.
 from __future__ import annotations
 
 import json as jsonlib
-import re
-from collections.abc import AsyncIterator, Awaitable, Callable, Generator, Iterable, Iterator, Mapping, Sequence
 import mimetypes
 import os
+import re
+from collections.abc import Generator, Iterable, Iterator, Mapping, Sequence
 from http import HTTPStatus
 from types import GeneratorType
-from typing import Any, TypeVar, cast
-from urllib.parse import quote, unquote, urlencode, urlsplit, urljoin
+from typing import Any, cast
+from urllib.parse import quote, unquote, urlencode, urljoin, urlsplit
 
-from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot.kernel.types import ASGIApp, Message, Scope
 
 DEFAULT_PORTS: dict[str, int] = {"http": 80, "https": 443, "ws": 80, "wss": 443}
 
@@ -1150,9 +1150,9 @@ class ASGITransport(BaseTransport):
         response_headers: list[tuple[bytes, bytes]] = []
         chunks: list[bytes] = []
 
-        import anyio
+        import pboot.aio
 
-        response_complete = anyio.Event()
+        response_complete = pboot.aio.Event()
 
         async def receive() -> Message:
             nonlocal request_sent
