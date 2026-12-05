@@ -1,3 +1,17 @@
+## 3.2.0
+
+-   ``itsdangerous`` is no longer a dependency. `pboot/kernel/_signer.py`
+    reimplements the signing primitives it provided — ``Signer``,
+    ``TimestampSigner``, ``Serializer``, ``URLSafeSerializer``,
+    ``URLSafeTimedSerializer`` and the ``BadData``/``BadSignature``/
+    ``SignatureExpired`` hierarchy — on top of ``hashlib``, ``hmac``,
+    ``base64``, ``zlib`` and ``json``.
+-   The encoding is byte-for-byte identical, so cookies signed before this
+    release still load and sessions survive the upgrade. Key rotation,
+    ``max_age`` expiry, the compression heuristic and the salt/key-derivation
+    defaults all match upstream.
+-   The ``full`` extra no longer installs ``itsdangerous``.
+
 ## 3.1.0
 
 -   The test client no longer depends on ``httpx``/``httpx2``. A small HTTP

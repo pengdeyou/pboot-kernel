@@ -5,9 +5,7 @@ import typing
 from base64 import b64decode, b64encode
 from typing import Literal
 
-import itsdangerous
-from itsdangerous.exc import BadSignature
-
+from pboot.kernel._signer import BadSignature, TimestampSigner
 from pboot.kernel.datastructures import MutableHeaders, Secret
 from pboot.kernel.requests import HTTPConnection
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
@@ -27,7 +25,7 @@ class SessionMiddleware:
         partitioned: bool = False,
     ) -> None:
         self.app = app
-        self.signer = itsdangerous.TimestampSigner(str(secret_key))
+        self.signer = TimestampSigner(str(secret_key))
         self.session_cookie = session_cookie
         self.max_age = max_age
         self.path = path

@@ -1,6 +1,6 @@
 [project]
 name = "pboot-kernel"
-version = "3.1.0"
+version = "3.2.0"
 description = "The ASGI kernel that ships with pboot — a Starlette 1.10.0 fork."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -25,7 +25,6 @@ dependencies = [
 
 [project.optional-dependencies]
 full = [
-    "itsdangerous",
     "opentelemetry-api",
     "pyyaml",
 ]
@@ -34,6 +33,9 @@ full = [
 dev = [
     "pboot-kernel[full]",
     "blockbuster>=1.5.23",
+    # Test-only reference implementation: tests/test_signer.py asserts our
+    # signatures stay byte-for-byte identical to it.
+    "itsdangerous>=2.2.0",
     "pytest>=9.1.1",
     "trio>=0.34.0",
 ]
