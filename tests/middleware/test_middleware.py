@@ -2,13 +2,13 @@ from collections.abc import Callable
 
 import pytest
 
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from pboot.kernel.middleware.gzip import GZipMiddleware
-from pboot.kernel.middleware.sessions import SessionMiddleware
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import Response
-from pboot.kernel.types import ASGIApp, Receive, Scope, Send
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from pboot_web.kernel.middleware.gzip import GZipMiddleware
+from pboot_web.kernel.middleware.sessions import SessionMiddleware
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import Response
+from pboot_web.kernel.types import ASGIApp, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 

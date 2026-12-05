@@ -4,16 +4,16 @@ import hashlib
 import zlib
 from pathlib import Path
 
-import pboot.aio
+import pboot_web.aio
 import pytest
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.gzip import GZipMiddleware, GZipResponder
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import ContentStream, FileResponse, PlainTextResponse, StreamingResponse
-from pboot.kernel.routing import Route
-from pboot.kernel.types import Message, Receive, Scope, Send
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.middleware.gzip import GZipMiddleware, GZipResponder
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import ContentStream, FileResponse, PlainTextResponse, StreamingResponse
+from pboot_web.kernel.routing import Route
+from pboot_web.kernel.types import Message, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 
@@ -524,7 +524,7 @@ def test_gzip_excluded_content_type_trailers(test_client_factory: TestClientFact
 @pytest.mark.anyio
 async def test_gzip_sends_response_start_before_first_body_when_not_compressed() -> None:
     events: list[Message] = []
-    start_sent = pboot.aio.Event()
+    start_sent = pboot_web.aio.Event()
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream")]})
@@ -540,7 +540,7 @@ async def test_gzip_sends_response_start_before_first_body_when_not_compressed()
 
     scope: Scope = {"type": "http", "method": "GET", "path": "/", "headers": [(b"accept-encoding", b"gzip")]}
 
-    with pboot.aio.fail_after(1):
+    with pboot_web.aio.fail_after(1):
         await GZipMiddleware(app)(scope, receive, send)
 
     assert [event["type"] for event in events] == ["http.response.start", "http.response.body"]

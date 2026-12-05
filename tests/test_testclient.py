@@ -7,22 +7,22 @@ from collections.abc import AsyncGenerator, Callable, Generator
 from contextlib import AbstractContextManager, asynccontextmanager, closing, nullcontext
 from typing import Any
 
-import pboot.aio
-import pboot.aio.lowlevel
+import pboot_web.aio
+import pboot_web.aio.lowlevel
 import pytest
 import sniffio
 import trio.lowlevel
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.background import BackgroundTask
-from pboot.kernel.exceptions import StarletteDeprecationWarning
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
-from pboot.kernel.routing import Route
-from pboot.kernel.testclient import ASGIInstance, TestClient
-from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
-from pboot.kernel.websockets import WebSocket, WebSocketDisconnect
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.background import BackgroundTask
+from pboot_web.kernel.exceptions import StarletteDeprecationWarning
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
+from pboot_web.kernel.routing import Route
+from pboot_web.kernel.testclient import ASGIInstance, TestClient
+from pboot_web.kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot_web.kernel.websockets import WebSocket, WebSocketDisconnect
 from tests.types import TestClientFactory
 
 
@@ -34,8 +34,8 @@ mock_service = Starlette(routes=[Route("/", endpoint=mock_service_endpoint)])
 
 
 def current_task() -> Task[Any] | trio.lowlevel.Task:
-    # pboot.aio's TaskInfo comparisons are invalid after their associated native
-    # task object is GC'd https://github.com/agronholm/pboot.aio/issues/324
+    # pboot_web.aio's TaskInfo comparisons are invalid after their associated native
+    # task object is GC'd https://github.com/agronholm/pboot_web.aio/issues/324
     asynclib_name = sniffio.current_async_library()
     if asynclib_name == "trio":
         return trio.lowlevel.current_task()
@@ -93,7 +93,7 @@ def test_use_testclient_as_contextmanager(test_client_factory: TestClientFactory
     app level task_group
     """
     counter = itertools.count()
-    identity_runvar = pboot.aio.lowlevel.RunVar[int]("identity_runvar")
+    identity_runvar = pboot_web.aio.lowlevel.RunVar[int]("identity_runvar")
 
     def get_identity() -> int:
         try:
@@ -114,7 +114,7 @@ def test_use_testclient_as_contextmanager(test_client_factory: TestClientFactory
 
         startup_task = current_task()
         startup_loop = get_identity()
-        async with pboot.aio.create_task_group():
+        async with pboot_web.aio.create_task_group():
             yield
         shutdown_task = current_task()
         shutdown_loop = get_identity()
@@ -235,7 +235,7 @@ def test_streaming_response_is_available_before_first_chunk(test_client_factory:
     release_response = threading.Event()
 
     async def stream() -> AsyncGenerator[bytes, None]:
-        assert await pboot.aio.to_thread.run_sync(release_response.wait, 10)
+        assert await pboot_web.aio.to_thread.run_sync(release_response.wait, 10)
         yield b"hello"
 
     async def homepage(request: Request) -> StreamingResponse:
@@ -315,8 +315,8 @@ def test_closing_unfinished_response_cancels_application(
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         await send({"type": "http.response.start", "status": 200, "trailers": trailers})
         await send({"type": "http.response.body", "body": b"hello", "more_body": not trailers})
-        with pboot.aio.fail_after(10):
-            await pboot.aio.sleep_forever()
+        with pboot_web.aio.fail_after(10):
+            await pboot_web.aio.sleep_forever()
 
     with test_client_factory(app).stream("GET", "/") as response:
         chunks = response.iter_raw()
@@ -333,7 +333,7 @@ def test_closing_completed_response_waits_for_background_task(
     completed = threading.Event()
 
     async def background() -> None:
-        await pboot.aio.sleep(0.1)
+        await pboot_web.aio.sleep(0.1)
         completed.set()
         raise RuntimeError("background failure")
 
@@ -361,7 +361,7 @@ def test_closing_completed_trailers_waits_for_application(test_client_factory: T
         await send({"type": "http.response.body", "body": b"hello"})
         await send({"type": "http.response.trailers", "headers": [(b"x-item", b"one")]})
         trailers_sent.set()
-        await pboot.aio.sleep(0.1)
+        await pboot_web.aio.sleep(0.1)
         completed.set()
 
     with test_client_factory(app).stream("GET", "/") as response:
@@ -378,7 +378,7 @@ def test_closing_response_inside_unrelated_except_waits_for_background_task(
     completed = threading.Event()
 
     async def background() -> None:
-        await pboot.aio.sleep(0.1)
+        await pboot_web.aio.sleep(0.1)
         completed.set()
 
     async def homepage(request: Request) -> Response:
@@ -405,9 +405,9 @@ def test_closing_client_cancels_unclosed_response(
 
     async def background() -> None:
         try:
-            with pboot.aio.fail_after(10):
-                await pboot.aio.sleep_forever()
-        except pboot.aio.get_cancelled_exc_class():
+            with pboot_web.aio.fail_after(10):
+                await pboot_web.aio.sleep_forever()
+        except pboot_web.aio.get_cancelled_exc_class():
             cancelled.set()
             raise
 
@@ -432,7 +432,7 @@ def test_streaming_response_late_server_exception(
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         await send({"type": "http.response.start", "status": 200, "headers": []})
         await send({"type": "http.response.body", "body": b"body"})
-        await pboot.aio.sleep(0)
+        await pboot_web.aio.sleep(0)
         raise RuntimeError("late failure")
 
     client = test_client_factory(app, raise_server_exceptions=raise_server_exceptions)
@@ -488,7 +488,7 @@ def test_websocket_blocking_receive(test_client_factory: TestClientFactory) -> N
         async def asgi(receive: Receive, send: Send) -> None:
             websocket = WebSocket(scope, receive=receive, send=send)
             await websocket.accept()
-            async with pboot.aio.create_task_group() as task_group:
+            async with pboot_web.aio.create_task_group() as task_group:
                 task_group.start_soon(respond, websocket)
                 try:
                     # this will block as the client does not send us data
@@ -514,8 +514,8 @@ def test_websocket_not_block_on_close(test_client_factory: TestClientFactory) ->
             try:
                 websocket = WebSocket(scope, receive=receive, send=send)
                 await websocket.accept()
-                await pboot.aio.sleep_forever()
-            except pboot.aio.get_cancelled_exc_class():
+                await pboot_web.aio.sleep_forever()
+            except pboot_web.aio.get_cancelled_exc_class():
                 cancelled = True
                 raise
 

@@ -6,22 +6,22 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import TypedDict
 
-import pboot.aio.from_thread
+import pboot_web.aio.from_thread
 import pytest
 
-from pboot.kernel import status
-from pboot.kernel.applications import Starlette
-from pboot.kernel.endpoints import HTTPEndpoint
-from pboot.kernel.exceptions import HTTPException, WebSocketException
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.trustedhost import TrustedHostMiddleware
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import JSONResponse, PlainTextResponse
-from pboot.kernel.routing import Host, Mount, Route, Router, WebSocketRoute
-from pboot.kernel.staticfiles import StaticFiles
-from pboot.kernel.testclient import TestClient, WebSocketDenialResponse
-from pboot.kernel.types import ASGIApp, Receive, Scope, Send
-from pboot.kernel.websockets import WebSocket
+from pboot_web.kernel import status
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.endpoints import HTTPEndpoint
+from pboot_web.kernel.exceptions import HTTPException, WebSocketException
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.middleware.trustedhost import TrustedHostMiddleware
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import JSONResponse, PlainTextResponse
+from pboot_web.kernel.routing import Host, Mount, Route, Router, WebSocketRoute
+from pboot_web.kernel.staticfiles import StaticFiles
+from pboot_web.kernel.testclient import TestClient, WebSocketDenialResponse
+from pboot_web.kernel.types import ASGIApp, Receive, Scope, Send
+from pboot_web.kernel.websockets import WebSocket
 from tests.types import TestClientFactory
 
 
@@ -98,7 +98,7 @@ async def websocket_state(websocket: WebSocket[CustomState]) -> None:
 
 
 def custom_ws_exception_handler(websocket: WebSocket, exc: CustomWSException) -> None:
-    pboot.aio.from_thread.run(websocket.close, status.WS_1013_TRY_AGAIN_LATER)
+    pboot_web.aio.from_thread.run(websocket.close, status.WS_1013_TRY_AGAIN_LATER)
 
 
 class CustomState(TypedDict):
@@ -413,8 +413,8 @@ deprecated_lifespan = pytest.mark.filterwarnings(
     r"ignore"
     r":(async )?generator function lifespans are deprecated, use an "
     r"@contextlib\.asynccontextmanager function instead"
-    r":pboot.kernel.exceptions.StarletteDeprecationWarning"
-    r":pboot.kernel.routing"
+    r":pboot_web.kernel.exceptions.StarletteDeprecationWarning"
+    r":pboot_web.kernel.routing"
 )
 
 

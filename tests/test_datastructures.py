@@ -6,7 +6,7 @@ from typing import BinaryIO
 
 import pytest
 
-from pboot.kernel.datastructures import (
+from pboot_web.kernel.datastructures import (
     URL,
     CommaSeparatedStrings,
     FormData,

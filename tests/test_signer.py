@@ -8,7 +8,7 @@ import typing as t
 
 import pytest
 
-from pboot.kernel._signer import (
+from pboot_web.kernel._signer import (
     BadSignature,
     SignatureExpired,
     Signer,

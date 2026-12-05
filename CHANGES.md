@@ -1,7 +1,11 @@
+## 4.0.0
+
+- Import package renamed to ``pboot_web.kernel``.
+
 ## 3.3.0
 
 -   `anyio` is replaced by `pboot-aio`, the in-house fork of AnyIO 4.16.1 that
-    lives at `pboot.aio`. `import anyio` became `import pboot.aio` across the
+    lives at `pboot_web.aio`. `import anyio` became `import pboot_web.aio` across the
     thirteen modules that used it, and the dependency is now
     `pboot-aio>=4.16.1` instead of `anyio`.
 -   Behaviour is unchanged: the fork is AnyIO's code with the package path and
@@ -9,7 +13,7 @@
 
 ## 3.2.0
 
--   ``itsdangerous`` is no longer a dependency. `pboot/kernel/_signer.py`
+-   ``itsdangerous`` is no longer a dependency. `pboot-web/kernel/_signer.py`
     reimplements the signing primitives it provided — ``Signer``,
     ``TimestampSigner``, ``Serializer``, ``URLSafeSerializer``,
     ``URLSafeTimedSerializer`` and the ``BadData``/``BadSignature``/
@@ -24,7 +28,7 @@
 ## 3.1.0
 
 -   The test client no longer depends on ``httpx``/``httpx2``. A small HTTP
-    client (`pboot/kernel/_testclient_http.py`) now backs
+    client (`pboot-web/kernel/_testclient_http.py`) now backs
     `TestClient`, covering URLs, headers, cookies, query params, request body
     encoding (including ``multipart/form-data``), redirects and streaming
     responses, plus an `AsyncClient`/`ASGITransport` pair.
@@ -41,42 +45,42 @@ Version 3.0.0
 Two dependencies are gone, so the install is down to ``anyio`` and
 ``pboot-typing``.
 
--   ``python-multipart`` is replaced by ``pboot/kernel/_multipart.py``, which
+-   ``python-multipart`` is replaced by ``pboot-web/kernel/_multipart.py``, which
     parses ``multipart/form-data`` and ``application/x-www-form-urlencoded``
     bodies with the same callback interface, the same limits (256-byte
     boundary, 8 part headers, 4224 bytes of headers) and the same errors. The
     C accelerator and the RFC 2231 handling were never reached by
     ``formparsers``; what was, is now ours and is pure Python.
--   ``typing_extensions`` is replaced by ``pboot.typing`` from ``pboot-typing``.
+-   ``typing_extensions`` is replaced by ``pboot_web.typing`` from ``pboot-typing``.
 -   ``Request.form()`` no longer has an "install python-multipart" branch, and
-    ``pboot/kernel/requests.py`` imports ``parse_options_header`` from the new
+    ``pboot-web/kernel/requests.py`` imports ``parse_options_header`` from the new
     module.
 
 Version 2.0.1
 -------------
 
-``pboot.kernel.__version__`` said ``1.10.0.1``, the upstream Starlette version,
+``pboot_web.kernel.__version__`` said ``1.10.0.1``, the upstream Starlette version,
 while the distribution said ``2.0.0``. Both say ``2.0.0`` now, and
 ``tests/test_version.py`` fails if they drift apart again.
 
 Version 2.0.0
 -------------
 
-The import package moved from ``kernel`` to ``pboot.kernel``, so this is a
+The import package moved from ``kernel`` to ``pboot_web.kernel``, so this is a
 major release: ``from kernel import Request`` is now
-``from pboot.kernel import Request``.
+``from pboot_web.kernel import Request``.
 
 -   One namespace for the whole stack. ``core``, ``kernel``, ``validator`` and
     ``view`` were four generic top-level names: ``kernel``, ``core`` and
     ``validator`` are all taken on PyPI, and any of the four could be shadowed
-    by a local variable of the same name. Under ``pboot.*`` the import says what
+    by a local variable of the same name. Under ``pboot_web.*`` the import says what
     it belongs to and nothing else can claim the name.
 
--   The wheel ships ``pboot/kernel/**`` and deliberately does **not** ship
-    ``pboot/__init__.py``: that file belongs to the ``pboot`` distribution, and
+-   The wheel ships ``pboot-web/kernel/**`` and deliberately does **not** ship
+    ``pboot-web/__init__.py``: that file belongs to the ``pboot-web`` distribution, and
     two distributions writing the same path would fight over it on uninstall.
     The consequence is that this package is a component rather than a
-    standalone library — install it together with ``pboot``.
+    standalone library — install it together with ``pboot-web``.
 
 -   No API change. Class names, function signatures and the four
     ``starlette.*`` scope keys are untouched; only the import path moved.
@@ -84,7 +88,7 @@ major release: ``from kernel import Request`` is now
 Version 1.10.0.1
 ---------------
 
-Forked from Starlette 1.10.0 (BSD-3-Clause, Encode/Kludex) so pboot owns the
+Forked from Starlette 1.10.0 (BSD-3-Clause, Encode/Kludex) so pboot-web owns the
 ASGI layer it spends all its time in.
 
 -   Package renamed to ``kernel``: internal imports, the ``TYPE_CHECKING``
@@ -95,7 +99,7 @@ ASGI layer it spends all its time in.
 -   The ``scope`` keys stay as they were: ``starlette.exception_handlers``,
     ``starlette.max_body_size``, ``starlette._body_limit_responder``,
     ``starlette.opentelemetry``. They are contract keys rather than import
-    paths — third-party ASGI middleware reads them, and pboot's own exception
+    paths — third-party ASGI middleware reads them, and pboot-web's own exception
     middleware is layered on the first — so renaming them would break code we
     do not control and save nothing at runtime. The prefix is vestigial.
 

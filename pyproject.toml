@@ -1,7 +1,7 @@
 [project]
 name = "pboot-kernel"
-version = "3.3.0"
-description = "The ASGI kernel that ships with pboot — a Starlette 1.10.0 fork."
+version = "4.0.0"
+description = "The ASGI kernel that ships with pboot-web — a Starlette 1.10.0 fork."
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE.md"]
@@ -19,8 +19,8 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "pboot-aio>=4.16.1",
-    "pboot-typing>=1.0.0",
+    "pboot-aio>=5.0.0",
+    "pboot-typing>=2.0.0",
 ]
 
 [project.optional-dependencies]
@@ -49,10 +49,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
-path = "src/pboot/kernel/__init__.py"
+path = "src/pboot_web/kernel/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["src/pboot/kernel"]
+only-include = ["src/pboot_web/kernel"]
 sources = ["src"]
 
 [tool.ruff]
@@ -74,7 +74,7 @@ addopts = "-rXs --strict-config --strict-markers"
 xfail_strict = true
 filterwarnings = [
     "error",
-    "ignore: run_until_first_complete is deprecated and will be removed in a future version.:pboot.kernel.exceptions.StarletteDeprecationWarning",
-    "ignore: pboot.kernel.middleware.wsgi is deprecated and will be removed in a future release.*:pboot.kernel.exceptions.StarletteDeprecationWarning",
+    "ignore: run_until_first_complete is deprecated and will be removed in a future version.:pboot_web.kernel.exceptions.StarletteDeprecationWarning",
+    "ignore: pboot_web.kernel.middleware.wsgi is deprecated and will be removed in a future release.*:pboot_web.kernel.exceptions.StarletteDeprecationWarning",
     "ignore: Use 'content=<...>' to upload raw bytes/text content.:DeprecationWarning",
 ]

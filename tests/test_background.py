@@ -1,8 +1,8 @@
 import pytest
 
-from pboot.kernel.background import BackgroundTask, BackgroundTasks
-from pboot.kernel.responses import Response
-from pboot.kernel.types import Receive, Scope, Send
+from pboot_web.kernel.background import BackgroundTask, BackgroundTasks
+from pboot_web.kernel.responses import Response
+from pboot_web.kernel.types import Receive, Scope, Send
 from tests.types import TestClientFactory
 
 

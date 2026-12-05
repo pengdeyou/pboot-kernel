@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Protocol
 
-from pboot.kernel.testclient import TestClient
-from pboot.kernel.types import ASGIApp
+from pboot_web.kernel.testclient import TestClient
+from pboot_web.kernel.types import ASGIApp
 
 if TYPE_CHECKING:
 

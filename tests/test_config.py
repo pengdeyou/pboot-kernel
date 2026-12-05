@@ -4,8 +4,8 @@ from typing import Any, assert_type
 
 import pytest
 
-from pboot.kernel.config import Config, Environ, EnvironError
-from pboot.kernel.datastructures import URL, Secret
+from pboot_web.kernel.config import Config, Environ, EnvironError
+from pboot_web.kernel.datastructures import URL, Secret
 
 
 def test_config_types() -> None:

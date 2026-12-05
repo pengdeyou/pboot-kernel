@@ -1,28 +1,28 @@
 from collections.abc import Iterator
 from contextvars import ContextVar
 
-import pboot.aio
+import pboot_web.aio
 import pytest
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.concurrency import iterate_in_threadpool, run_until_first_complete
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import Response
-from pboot.kernel.routing import Route
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.concurrency import iterate_in_threadpool, run_until_first_complete
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import Response
+from pboot_web.kernel.routing import Route
 from tests.types import TestClientFactory
 
 
 @pytest.mark.anyio
 async def test_run_until_first_complete() -> None:
-    task1_finished = pboot.aio.Event()
-    task2_finished = pboot.aio.Event()
+    task1_finished = pboot_web.aio.Event()
+    task2_finished = pboot_web.aio.Event()
 
     async def task1() -> None:
         task1_finished.set()
 
     async def task2() -> None:
         await task1_finished.wait()
-        await pboot.aio.sleep(0)  # pragma: no cover
+        await pboot_web.aio.sleep(0)  # pragma: no cover
         task2_finished.set()  # pragma: no cover
 
     await run_until_first_complete((task1, {}), (task2, {}))

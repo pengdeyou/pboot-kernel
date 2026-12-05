@@ -8,21 +8,21 @@ from urllib.parse import urlencode
 
 import pytest
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.authentication import (
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.authentication import (
     AuthCredentials,
     AuthenticationBackend,
     AuthenticationError,
     SimpleUser,
     requires,
 )
-from pboot.kernel.endpoints import HTTPEndpoint
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.authentication import AuthenticationMiddleware
-from pboot.kernel.requests import HTTPConnection, Request
-from pboot.kernel.responses import JSONResponse, Response
-from pboot.kernel.routing import Route, WebSocketRoute
-from pboot.kernel.websockets import WebSocket, WebSocketDisconnect
+from pboot_web.kernel.endpoints import HTTPEndpoint
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.middleware.authentication import AuthenticationMiddleware
+from pboot_web.kernel.requests import HTTPConnection, Request
+from pboot_web.kernel.responses import JSONResponse, Response
+from pboot_web.kernel.routing import Route, WebSocketRoute
+from pboot_web.kernel.websockets import WebSocket, WebSocketDisconnect
 from tests.types import TestClientFactory
 
 AsyncEndpoint = Callable[..., Awaitable[Response]]

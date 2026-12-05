@@ -3,15 +3,15 @@ from collections.abc import AsyncGenerator, MutableMapping
 from pathlib import Path
 from typing import Any
 
-import pboot.aio
+import pboot_web.aio
 import pytest
-from pboot.aio.abc import ObjectReceiveStream, ObjectSendStream
+from pboot_web.aio.abc import ObjectReceiveStream, ObjectSendStream
 
-from pboot.kernel import status
-from pboot.kernel.responses import FileResponse, Response, StreamingResponse
-from pboot.kernel.testclient import WebSocketDenialResponse
-from pboot.kernel.types import Message, Receive, Scope, Send
-from pboot.kernel.websockets import WebSocket, WebSocketDisconnect, WebSocketDisconnected, WebSocketState
+from pboot_web.kernel import status
+from pboot_web.kernel.responses import FileResponse, Response, StreamingResponse
+from pboot_web.kernel.testclient import WebSocketDenialResponse
+from pboot_web.kernel.types import Message, Receive, Scope, Send
+from pboot_web.kernel.websockets import WebSocket, WebSocketDisconnect, WebSocketDisconnected, WebSocketState
 from tests.types import TestClientFactory
 
 
@@ -211,7 +211,7 @@ def test_websocket_iter_json(test_client_factory: TestClientFactory) -> None:
 def test_websocket_concurrency_pattern(test_client_factory: TestClientFactory) -> None:
     stream_send: ObjectSendStream[MutableMapping[str, Any]]
     stream_receive: ObjectReceiveStream[MutableMapping[str, Any]]
-    stream_send, stream_receive = pboot.aio.create_memory_object_stream()
+    stream_send, stream_receive = pboot_web.aio.create_memory_object_stream()
 
     async def reader(websocket: WebSocket) -> None:
         async with stream_send:
@@ -226,7 +226,7 @@ def test_websocket_concurrency_pattern(test_client_factory: TestClientFactory) -
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         websocket = WebSocket(scope, receive=receive, send=send)
         await websocket.accept()
-        async with pboot.aio.create_task_group() as task_group:
+        async with pboot_web.aio.create_task_group() as task_group:
             task_group.start_soon(reader, websocket)
             await writer(websocket)
         await websocket.close()

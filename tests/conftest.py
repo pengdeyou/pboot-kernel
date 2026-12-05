@@ -14,16 +14,16 @@ except ImportError:  # pragma: no cover - Requires the `dev` dependency group.
 else:
     HAS_BLOCKBUSTER = True
 
-from pboot.kernel.testclient import TestClient
+from pboot_web.kernel.testclient import TestClient
 from tests.types import TestClientFactory
 
 
 @pytest.fixture(autouse=HAS_BLOCKBUSTER)
 def blockbuster() -> Iterator[None]:
-    bb = BlockBuster("pboot.kernel")
+    bb = BlockBuster("pboot_web.kernel")
     if sys.version_info >= (3, 15):  # pragma: no cover - Requires Python 3.15 or newer.
         # Python 3.15 makes ScandirIterator immutable.
-        bb.functions["os.scandir"] = BlockBusterFunction(None, "os.scandir", scanned_modules="pboot.kernel")
+        bb.functions["os.scandir"] = BlockBusterFunction(None, "os.scandir", scanned_modules="pboot_web.kernel")
     bb.functions["os.stat"].can_block_in("/mimetypes.py", "init")
     bb.functions["os.stat"].can_block_in("<frozen linecache>", {"checkcache", "updatecache"})
     bb.functions["io.BufferedReader.read"].can_block_in("/pboot/kernel/testclient.py", "receive")
@@ -40,7 +40,7 @@ def test_client_factory(
     anyio_backend_options: dict[str, Any],
 ) -> TestClientFactory:
     # anyio_backend_name defined by:
-    # https://pboot.aio.readthedocs.io/en/stable/testing.html#specifying-the-backends-to-run-on
+    # https://pboot_web.aio.readthedocs.io/en/stable/testing.html#specifying-the-backends-to-run-on
     return functools.partial(
         TestClient,
         backend=anyio_backend_name,

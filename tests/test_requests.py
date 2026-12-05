@@ -5,13 +5,13 @@ from collections.abc import Iterator
 from typing import Any
 from unittest.mock import AsyncMock
 
-import pboot.aio
+import pboot_web.aio
 import pytest
 
-from pboot.kernel.datastructures import URL, Address, State
-from pboot.kernel.requests import ClientDisconnect, Request
-from pboot.kernel.responses import JSONResponse, PlainTextResponse, Response
-from pboot.kernel.types import Message, Receive, Scope, Send
+from pboot_web.kernel.datastructures import URL, Address, State
+from pboot_web.kernel.requests import ClientDisconnect, Request
+from pboot_web.kernel.responses import JSONResponse, PlainTextResponse, Response
+from pboot_web.kernel.types import Message, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 
@@ -257,7 +257,7 @@ def test_request_disconnect(
 
     scope = {"type": "http", "method": "POST", "path": "/"}
     with pytest.raises(ClientDisconnect):
-        pboot.aio.run(
+        pboot_web.aio.run(
             app,  # type: ignore
             scope,
             receiver,
@@ -686,10 +686,10 @@ def test_request_url_outside_kernel_context(test_client_factory: TestClientFacto
 
 
 def test_request_url_kernel_context(test_client_factory: TestClientFactory) -> None:
-    from pboot.kernel.applications import Starlette
-    from pboot.kernel.middleware import Middleware
-    from pboot.kernel.routing import Route
-    from pboot.kernel.types import ASGIApp
+    from pboot_web.kernel.applications import Starlette
+    from pboot_web.kernel.middleware import Middleware
+    from pboot_web.kernel.routing import Route
+    from pboot_web.kernel.types import ASGIApp
 
     url_for = None
 

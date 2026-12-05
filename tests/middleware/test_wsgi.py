@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from pboot.kernel.middleware.wsgi import WSGIMiddleware, build_environ
+from pboot_web.kernel.middleware.wsgi import WSGIMiddleware, build_environ
 from tests.types import TestClientFactory
 
 WSGIResponse = Iterable[bytes]

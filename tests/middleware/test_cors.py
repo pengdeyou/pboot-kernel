@@ -1,10 +1,10 @@
-from pboot.kernel.applications import Starlette
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.cors import CORSMiddleware
-from pboot.kernel.middleware.gzip import GZipMiddleware
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import PlainTextResponse
-from pboot.kernel.routing import Route
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.middleware.cors import CORSMiddleware
+from pboot_web.kernel.middleware.gzip import GZipMiddleware
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import PlainTextResponse
+from pboot_web.kernel.routing import Route
 from tests.types import TestClientFactory
 
 

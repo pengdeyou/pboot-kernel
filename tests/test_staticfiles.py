@@ -5,18 +5,18 @@ import time
 from pathlib import Path
 from typing import Any
 
-import pboot.aio
+import pboot_web.aio
 import pytest
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.exceptions import HTTPException
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import Response
-from pboot.kernel.routing import Mount
-from pboot.kernel.staticfiles import StaticFiles
-from pboot.kernel.websockets import WebSocketDisconnect
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.exceptions import HTTPException
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import Response
+from pboot_web.kernel.routing import Mount
+from pboot_web.kernel.staticfiles import StaticFiles
+from pboot_web.kernel.websockets import WebSocketDisconnect
 from tests.types import TestClientFactory
 
 
@@ -192,7 +192,7 @@ def test_staticfiles_prevents_breaking_out_of_directory(tmpdir: Path) -> None:
     scope = {"method": "GET"}
 
     with pytest.raises(HTTPException) as exc_info:
-        pboot.aio.run(app.get_response, path, scope)
+        pboot_web.aio.run(app.get_response, path, scope)
 
     assert exc_info.value.status_code == 404
     assert exc_info.value.detail == "Not Found"
@@ -530,7 +530,7 @@ def test_staticfiles_unhandled_os_error_returns_500(
     app = Starlette(routes=routes)
     client = test_client_factory(app, raise_server_exceptions=False)
 
-    monkeypatch.setattr("pboot.kernel.staticfiles.StaticFiles.lookup_path", mock_timeout)
+    monkeypatch.setattr("pboot_web.kernel.staticfiles.StaticFiles.lookup_path", mock_timeout)
 
     response = client.get("/example.txt")
     assert response.status_code == 500
@@ -598,7 +598,7 @@ def test_staticfiles_disallows_path_traversal_with_symlinks(tmpdir: Path) -> Non
     scope = {"method": "GET"}
 
     with pytest.raises(HTTPException) as exc_info:
-        pboot.aio.run(app.get_response, path, scope)
+        pboot_web.aio.run(app.get_response, path, scope)
 
     assert exc_info.value.status_code == 404
     assert exc_info.value.detail == "Not Found"
@@ -624,14 +624,14 @@ def test_staticfiles_avoids_path_traversal(tmp_path: Path) -> None:
     # We can't test this with 'httpx', so we test the app directly here.
     path = app.get_path({"path": "/../static1.txt"})
     with pytest.raises(HTTPException) as exc_info:
-        pboot.aio.run(app.get_response, path, {"method": "GET"})
+        pboot_web.aio.run(app.get_response, path, {"method": "GET"})
 
     assert exc_info.value.status_code == 404
     assert exc_info.value.detail == "Not Found"
 
     path = app.get_path({"path": "/../static_disallow/index.html"})
     with pytest.raises(HTTPException) as exc_info:
-        pboot.aio.run(app.get_response, path, {"method": "GET"})
+        pboot_web.aio.run(app.get_response, path, {"method": "GET"})
 
     assert exc_info.value.status_code == 404
     assert exc_info.value.detail == "Not Found"

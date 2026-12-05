@@ -2,7 +2,7 @@ import importlib
 
 import pytest
 
-from pboot.kernel.exceptions import StarletteDeprecationWarning
+from pboot_web.kernel.exceptions import StarletteDeprecationWarning
 
 
 @pytest.mark.parametrize(
@@ -20,7 +20,7 @@ from pboot.kernel.exceptions import StarletteDeprecationWarning
 )
 def test_deprecated_types(constant: str, msg: str) -> None:
     with pytest.warns(StarletteDeprecationWarning) as record:
-        getattr(importlib.import_module("pboot.kernel.status"), constant)
+        getattr(importlib.import_module("pboot_web.kernel.status"), constant)
         assert len(record) == 1
         assert msg in str(record.list[0])
 
@@ -28,6 +28,6 @@ def test_deprecated_types(constant: str, msg: str) -> None:
 def test_unknown_status() -> None:
     with pytest.raises(
         AttributeError,
-        match="module 'pboot.kernel.status' has no attribute 'HTTP_999_UNKNOWN_STATUS_CODE'",
+        match="module 'pboot_web.kernel.status' has no attribute 'HTTP_999_UNKNOWN_STATUS_CODE'",
     ):
-        getattr(importlib.import_module("pboot.kernel.status"), "HTTP_999_UNKNOWN_STATUS_CODE")
+        getattr(importlib.import_module("pboot_web.kernel.status"), "HTTP_999_UNKNOWN_STATUS_CODE")

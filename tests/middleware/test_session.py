@@ -2,13 +2,13 @@ import re
 
 import pytest
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.sessions import Session, SessionMiddleware
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import JSONResponse
-from pboot.kernel.routing import Mount, Route
-from pboot.kernel.testclient import TestClient
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.middleware import Middleware
+from pboot_web.kernel.middleware.sessions import Session, SessionMiddleware
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import JSONResponse
+from pboot_web.kernel.routing import Mount, Route
+from pboot_web.kernel.testclient import TestClient
 from tests.types import TestClientFactory
 
 

@@ -2,13 +2,13 @@ from typing import Any
 
 import pytest
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.background import BackgroundTask
-from pboot.kernel.middleware.errors import ServerErrorMiddleware
-from pboot.kernel.requests import Request
-from pboot.kernel.responses import JSONResponse, Response
-from pboot.kernel.routing import Route
-from pboot.kernel.types import Receive, Scope, Send
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.background import BackgroundTask
+from pboot_web.kernel.middleware.errors import ServerErrorMiddleware
+from pboot_web.kernel.requests import Request
+from pboot_web.kernel.responses import JSONResponse, Response
+from pboot_web.kernel.routing import Route
+from pboot_web.kernel.types import Receive, Scope, Send
 from tests.types import TestClientFactory
 
 

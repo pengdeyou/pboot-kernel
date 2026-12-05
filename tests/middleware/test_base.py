@@ -6,20 +6,20 @@ from contextlib import AsyncExitStack, aclosing
 from pathlib import Path
 from typing import Any
 
-import pboot.aio
+import pboot_web.aio
 import pytest
-from pboot.aio.abc import TaskStatus
+from pboot_web.aio.abc import TaskStatus
 
-from pboot.kernel.applications import Starlette
-from pboot.kernel.background import BackgroundTask
-from pboot.kernel.middleware import Middleware, _MiddlewareFactory
-from pboot.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from pboot.kernel.requests import ClientDisconnect, Request
-from pboot.kernel.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
-from pboot.kernel.routing import Route, WebSocketRoute
-from pboot.kernel.testclient import TestClient
-from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
-from pboot.kernel.websockets import WebSocket
+from pboot_web.kernel.applications import Starlette
+from pboot_web.kernel.background import BackgroundTask
+from pboot_web.kernel.middleware import Middleware, _MiddlewareFactory
+from pboot_web.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from pboot_web.kernel.requests import ClientDisconnect, Request
+from pboot_web.kernel.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
+from pboot_web.kernel.routing import Route, WebSocketRoute
+from pboot_web.kernel.testclient import TestClient
+from pboot_web.kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot_web.kernel.websockets import WebSocket
 from tests.types import TestClientFactory
 
 
@@ -264,14 +264,14 @@ def test_contextvars(
 @pytest.mark.anyio
 async def test_run_background_tasks_even_if_client_disconnects() -> None:
     # test for https://github.com/Kludex/kernel/issues/1438
-    response_complete = pboot.aio.Event()
-    background_task_run = pboot.aio.Event()
+    response_complete = pboot_web.aio.Event()
+    background_task_run = pboot_web.aio.Event()
 
     async def sleep_and_set() -> None:
         # small delay to give BaseHTTPMiddleware a chance to cancel us
         # this is required to make the test fail prior to fixing the issue
         # so do not be surprised if you remove it and the test still passes
-        await pboot.aio.sleep(0.1)
+        await pboot_web.aio.sleep(0.1)
         background_task_run.set()
 
     async def endpoint_with_background_task(_: Request) -> PlainTextResponse:
@@ -312,7 +312,7 @@ def test_run_background_tasks_raise_exceptions(test_client_factory: TestClientFa
     # test for https://github.com/Kludex/kernel/issues/2625
 
     async def sleep_and_set() -> None:
-        await pboot.aio.sleep(0.1)
+        await pboot_web.aio.sleep(0.1)
         raise ValueError("TEST")
 
     async def endpoint_with_background_task(_: Request) -> PlainTextResponse:
@@ -354,12 +354,12 @@ def test_exception_can_be_caught(test_client_factory: TestClientFactory) -> None
 
 @pytest.mark.anyio
 async def test_do_not_block_on_background_tasks() -> None:
-    response_complete = pboot.aio.Event()
+    response_complete = pboot_web.aio.Event()
     events: list[str | Message] = []
 
     async def sleep_and_set() -> None:
         events.append("Background task started")
-        await pboot.aio.sleep(0.1)
+        await pboot_web.aio.sleep(0.1)
         events.append("Background task finished")
 
     async def endpoint_with_background_task(_: Request) -> PlainTextResponse:
@@ -389,7 +389,7 @@ async def test_do_not_block_on_background_tasks() -> None:
             if not message.get("more_body", False):
                 response_complete.set()
 
-    async with pboot.aio.create_task_group() as tg:
+    async with pboot_web.aio.create_task_group() as tg:
         tg.start_soon(app, scope, receive, send)
         tg.start_soon(app, scope, receive, send)
 
@@ -410,14 +410,14 @@ async def test_do_not_block_on_background_tasks() -> None:
 @pytest.mark.anyio
 async def test_run_context_manager_exit_even_if_client_disconnects() -> None:
     # test for https://github.com/Kludex/kernel/issues/1678#issuecomment-1172916042
-    response_complete = pboot.aio.Event()
-    context_manager_exited = pboot.aio.Event()
+    response_complete = pboot_web.aio.Event()
+    context_manager_exited = pboot_web.aio.Event()
 
     async def sleep_and_set() -> None:
         # small delay to give BaseHTTPMiddleware a chance to cancel us
         # this is required to make the test fail prior to fixing the issue
         # so do not be surprised if you remove it and the test still passes
-        await pboot.aio.sleep(0.1)
+        await pboot_web.aio.sleep(0.1)
         context_manager_exited.set()
 
     class ContextManagerMiddleware:
@@ -503,11 +503,11 @@ def test_app_receives_http_disconnect_while_sending_if_discarded(
                 ],
             }
         )
-        async with pboot.aio.create_task_group() as task_group:
+        async with pboot_web.aio.create_task_group() as task_group:
 
             async def cancel_on_disconnect(
                 *,
-                task_status: TaskStatus[None] = pboot.aio.TASK_STATUS_IGNORED,
+                task_status: TaskStatus[None] = pboot_web.aio.TASK_STATUS_IGNORED,
             ) -> None:
                 task_status.started()
                 while True:
@@ -523,7 +523,7 @@ def test_app_receives_http_disconnect_while_sending_if_discarded(
 
             # A timeout is set for 0.2 second in order to ensure that
             # we never deadlock the test run in an infinite loop
-            with pboot.aio.move_on_after(0.2):
+            with pboot_web.aio.move_on_after(0.2):
                 while True:
                     await send(
                         {
@@ -1261,7 +1261,7 @@ async def test_asgi_pathsend_events(tmpdir: Path) -> None:
     with path.open("w") as file:
         file.write("<file content>")
 
-    response_complete = pboot.aio.Event()
+    response_complete = pboot_web.aio.Event()
     events: list[Message] = []
 
     async def endpoint_with_pathsend(_: Request) -> FileResponse:
@@ -1333,7 +1333,7 @@ def test_error_context_propagation(test_client_factory: TestClientFactory) -> No
     )
     client = test_client_factory(app)
 
-    # For exceptions without context the context is filled with the `pboot.aio.EndOfStream`
+    # For exceptions without context the context is filled with the `pboot_web.aio.EndOfStream`
     # but it is suppressed therefore not propagated to traceback.
     with pytest.raises(Exception) as ctx:
         client.get("/exception-without-context")
@@ -1343,7 +1343,7 @@ def test_error_context_propagation(test_client_factory: TestClientFactory) -> No
     assert ctx.value.__suppress_context__ is True
 
     # For exceptions with context the context is propagated as a cause to avoid
-    # `pboot.aio.EndOfStream` error from overwriting it.
+    # `pboot_web.aio.EndOfStream` error from overwriting it.
     with pytest.raises(Exception) as ctx:
         client.get("/exception-with-context")
     assert str(ctx.value) == "Outer exception"
@@ -1363,7 +1363,7 @@ async def test_background_task_runs_after_response_sent_with_middleware() -> Non
     events: list[tuple[str, float]] = []
 
     async def bg() -> None:
-        events.append(("background-done", pboot.aio.current_time()))
+        events.append(("background-done", pboot_web.aio.current_time()))
 
     async def homepage(request: Request) -> PlainTextResponse:
         return PlainTextResponse("hello", background=BackgroundTask(bg))
@@ -1394,8 +1394,8 @@ async def test_background_task_runs_after_response_sent_with_middleware() -> Non
         return {"type": "http.disconnect"}
 
     async def send(message: Message) -> None:
-        events.append((message["type"], pboot.aio.current_time()))
-        await pboot.aio.sleep(0.05)
+        events.append((message["type"], pboot_web.aio.current_time()))
+        await pboot_web.aio.sleep(0.05)
 
     await app(scope, receive, send)
 

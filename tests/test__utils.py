@@ -4,8 +4,8 @@ from unittest.mock import create_autospec
 
 import pytest
 
-from pboot.kernel._utils import create_collapsing_task_group, get_route_path, is_async_callable
-from pboot.kernel.types import Scope
+from pboot_web.kernel._utils import create_collapsing_task_group, get_route_path, is_async_callable
+from pboot_web.kernel.types import Scope
 
 
 def test_async_func() -> None:
