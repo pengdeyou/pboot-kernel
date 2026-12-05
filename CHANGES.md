@@ -1,3 +1,14 @@
+## 3.1.0
+
+-   The test client no longer depends on ``httpx``/``httpx2``. A small HTTP
+    client (`pboot/kernel/_testclient_http.py`) now backs
+    `TestClient`, covering URLs, headers, cookies, query params, request body
+    encoding (including ``multipart/form-data``), redirects and streaming
+    responses, plus an `AsyncClient`/`ASGITransport` pair.
+-   ``httpx`` and ``httpx2`` are gone from the ``full`` extra for the same
+    reason. The runtime dependencies are now ``anyio`` and ``pboot-typing``
+    only.
+
 pboot-kernel
 ============
 

@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Protocol
-
-import httpx2 as httpx
+from typing import TYPE_CHECKING, Any, Protocol
 
 from pboot.kernel.testclient import TestClient
 from pboot.kernel.types import ASGIApp
@@ -16,7 +14,7 @@ if TYPE_CHECKING:
             base_url: str = "http://testserver",
             raise_server_exceptions: bool = True,
             root_path: str = "",
-            cookies: httpx._types.CookieTypes | None = None,
+            cookies: Any = None,
             headers: dict[str, str] | None = None,
             follow_redirects: bool = True,
             client: tuple[str, int] = ("testclient", 50000),

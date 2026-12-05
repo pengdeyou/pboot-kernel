@@ -3,7 +3,6 @@ from __future__ import annotations
 from collections.abc import Generator
 from unittest.mock import AsyncMock
 
-import httpx
 import pytest
 from opentelemetry import metrics, trace
 from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
@@ -17,6 +16,7 @@ from pboot.kernel.middleware.opentelemetry import OpenTelemetryMiddleware
 from pboot.kernel.requests import Request
 from pboot.kernel.responses import PlainTextResponse
 from pboot.kernel.routing import BaseRoute, Host, Match, Mount, Route, Router, WebSocketRoute
+from pboot.kernel._testclient_http import ASGITransport, AsyncClient
 from pboot.kernel.testclient import TestClient
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 from pboot.kernel.websockets import WebSocket
@@ -160,7 +160,7 @@ async def test_explicit_tracer_provider(
     )
 
     try:
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
             assert (await client.get("/")).status_code == 200
         assert get_span(exporter).name == "GET /"
         assert global_exporter.get_finished_spans() == ()
@@ -178,7 +178,7 @@ async def test_explicit_noop_tracer_provider(
         middleware=[Middleware(OpenTelemetryMiddleware, tracer_provider=trace.NoOpTracerProvider())],
     )
 
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
         assert (await client.get("/")).status_code == 200
     assert exporter.get_finished_spans() == ()
 
@@ -260,8 +260,8 @@ def test_nested_in_process_request_creates_its_own_span(
     )
 
     async def call_inner(request: Request) -> PlainTextResponse:
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=inner_app),
+        async with AsyncClient(
+            transport=ASGITransport(app=inner_app),
             base_url="http://inner",
         ) as client:
             response = await client.get("/inner")

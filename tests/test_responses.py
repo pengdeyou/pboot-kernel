@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import anyio
-import httpx2 as httpx
+from pboot.kernel._testclient_http import ASGITransport, AsyncClient
 import pytest
 from python_multipart import MultipartParser
 
@@ -1256,8 +1256,8 @@ async def test_file_response_multi_range_unexpected_eof(tmp_path: Path) -> None:
     response = FileResponse(path, stat_result=path.stat())
     path.write_bytes(b"012")
 
-    transport = httpx.ASGITransport(app=response)
-    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+    transport = ASGITransport(app=response)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
         with (
             anyio.fail_after(1),
             pytest.raises(

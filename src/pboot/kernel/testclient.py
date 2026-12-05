@@ -17,31 +17,22 @@ import anyio.abc
 import anyio.from_thread
 from anyio.streams.stapled import StapledObjectStream
 
+from pboot.kernel._testclient_http import (
+    USE_CLIENT_DEFAULT,
+    BaseTransport,
+    ByteStream,
+    Client,
+    Cookies,
+    Headers,
+    Request as HTTPRequest,
+    Response as HTTPResponse,
+    SyncByteStream,
+    URL,
+)
 from pboot.kernel._utils import is_async_callable
 from pboot.kernel.exceptions import StarletteDeprecationWarning
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 from pboot.kernel.websockets import WebSocketDisconnect
-
-if TYPE_CHECKING:
-    import httpx2 as httpx
-else:
-    try:
-        import httpx2 as httpx
-    except ModuleNotFoundError:  # pragma: no cover
-        try:
-            import httpx
-        except ModuleNotFoundError:
-            raise RuntimeError(
-                "The pboot.kernel.testclient module requires the httpx2 package to be installed.\n"
-                "You can install this with:\n"
-                "    $ pip install httpx2\n"
-            ) from None
-        else:
-            warnings.warn(
-                "Using `httpx` with `pboot.kernel.testclient` is deprecated; install `httpx2` instead.",
-                StarletteDeprecationWarning,
-                stacklevel=2,
-            )
 
 _PortalFactoryType = Callable[[], AbstractContextManager[anyio.from_thread.BlockingPortal]]
 
@@ -83,7 +74,7 @@ class _Upgrade(Exception):
 
 
 class WebSocketDenialResponse(  # type: ignore[misc]
-    httpx.Response,
+    HTTPResponse,
     WebSocketDisconnect,
 ):
     """
@@ -195,7 +186,7 @@ class WebSocketTestSession:
         return json.loads(text)
 
 
-class _TestClientResponseStream(httpx.SyncByteStream):
+class _TestClientResponseStream(SyncByteStream):
     def __init__(self, body: Generator[bytes, None, None], exit_stack: contextlib.ExitStack) -> None:
         self._body = body
         self._exit_stack = exit_stack
@@ -207,7 +198,7 @@ class _TestClientResponseStream(httpx.SyncByteStream):
         self._exit_stack.close()
 
 
-class _TestClientTransport(httpx.BaseTransport):
+class _TestClientTransport(BaseTransport):
     def __init__(
         self,
         app: ASGI3App,
@@ -231,7 +222,7 @@ class _TestClientTransport(httpx.BaseTransport):
             while self._open_requests:
                 stack.callback(self._open_requests.pop())
 
-    def handle_request(self, request: httpx.Request) -> httpx.Response:
+    def handle_request(self, request: HTTPRequest) -> HTTPResponse:
         scheme = request.url.scheme
         host = request.url.raw_host.decode(encoding="ascii")
         path = request.url.path
@@ -419,13 +410,13 @@ class _TestClientTransport(httpx.BaseTransport):
                 stack.close()
                 if self.raise_server_exceptions:
                     raise AssertionError("TestClient did not receive any response.")
-                raw_kwargs = {"status_code": 500, "headers": [], "stream": httpx.ByteStream(b"")}
+                raw_kwargs = {"status_code": 500, "headers": [], "stream": ByteStream(b"")}
             else:
                 exit_stack = stack.pop_all()
                 self._open_requests.add(abort)
                 raw_kwargs["stream"] = _TestClientResponseStream(iter_body(), exit_stack)
 
-        response = httpx.Response(**raw_kwargs, request=request)
+        response = HTTPResponse(**raw_kwargs, request=request)
         if trailers_expected:
             response.extensions["http.response.trailers"] = trailers
         if debug_info is not None:
@@ -437,7 +428,7 @@ class _TestClientTransport(httpx.BaseTransport):
         return response
 
 
-class TestClient(httpx.Client):
+class TestClient(Client):
     __test__ = False
     task: Future[None]
     portal: anyio.from_thread.BlockingPortal | None = None
@@ -450,7 +441,7 @@ class TestClient(httpx.Client):
         root_path: str = "",
         backend: Literal["asyncio", "trio"] = "asyncio",
         backend_options: dict[str, Any] | None = None,
-        cookies: httpx._types.CookieTypes | None = None,
+        cookies: Any = None,
         headers: dict[str, str] | None = None,
         follow_redirects: bool = True,
         client: tuple[str, int] = ("testclient", 50000),
@@ -493,21 +484,21 @@ class TestClient(httpx.Client):
     def request(  # type: ignore[override]
         self,
         method: str,
-        url: httpx._types.URLTypes,
+        url: str | URL,
         *,
-        content: httpx._types.RequestContent | None = None,
+        content: Any = None,
         data: _RequestData | None = None,
-        files: httpx._types.RequestFiles | None = None,
+        files: Any = None,
         json: Any = None,
-        params: httpx._types.QueryParamTypes | None = None,
-        headers: httpx._types.HeaderTypes | None = None,
-        cookies: httpx._types.CookieTypes | None = None,
-        auth: httpx._types.AuthTypes | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
-        follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
-        timeout: httpx._types.TimeoutTypes | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
+        params: Any = None,
+        headers: Any = None,
+        cookies: Any = None,
+        auth: Any = USE_CLIENT_DEFAULT,
+        follow_redirects: Any = USE_CLIENT_DEFAULT,
+        timeout: Any = USE_CLIENT_DEFAULT,
         extensions: dict[str, Any] | None = None,
-    ) -> httpx.Response:
-        if timeout is not httpx.USE_CLIENT_DEFAULT:
+    ) -> HTTPResponse:
+        if timeout is not USE_CLIENT_DEFAULT:
             warnings.warn(
                 "You should not use the 'timeout' argument with the TestClient. "
                 "See https://github.com/Kludex/kernel/issues/1108 for more information.",
