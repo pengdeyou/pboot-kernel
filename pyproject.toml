@@ -1,6 +1,6 @@
 [project]
 name = "pboot-kernel"
-version = "2.0.0"
+version = "2.0.1"
 description = "The ASGI kernel that ships with pboot — a Starlette 1.10.0 fork."
 readme = "README.md"
 license = "BSD-3-Clause"

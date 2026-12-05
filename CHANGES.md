@@ -1,6 +1,13 @@
 pboot-kernel
 ============
 
+Version 2.0.1
+-------------
+
+``pboot.kernel.__version__`` said ``1.10.0.1``, the upstream Starlette version,
+while the distribution said ``2.0.0``. Both say ``2.0.0`` now, and
+``tests/test_version.py`` fails if they drift apart again.
+
 Version 2.0.0
 -------------
 
