@@ -40,3 +40,6 @@ jobs:
           path: dist/
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # 留空则走 OIDC trusted publishing；配了 repo secret 就用 token
+          password: ${{ secrets.PYPI_API_TOKEN }}
