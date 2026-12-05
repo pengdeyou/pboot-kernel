@@ -15,25 +15,9 @@ from pboot.kernel.exceptions import StarletteDeprecationWarning
 if sys.version_info >= (3, 13):  # pragma: no cover
     from warnings import deprecated
 else:  # pragma: no cover
-    from typing_extensions import deprecated
+    from pboot.typing import deprecated
 
-if TYPE_CHECKING:
-    import python_multipart as multipart
-    from python_multipart.exceptions import FormParserError
-    from python_multipart.multipart import MultipartCallbacks, QuerystringCallbacks, parse_options_header
-else:
-    try:
-        try:
-            import python_multipart as multipart
-            from python_multipart.exceptions import FormParserError
-            from python_multipart.multipart import parse_options_header
-        except ModuleNotFoundError:  # pragma: no cover
-            import multipart
-            from multipart.exceptions import FormParserError
-            from multipart.multipart import parse_options_header
-    except ModuleNotFoundError:  # pragma: no cover
-        multipart = None
-        parse_options_header = None
+from pboot.kernel._multipart import FormParserError, MultipartParser, QuerystringParser, parse_options_header
 
 
 @deprecated(
@@ -79,7 +63,6 @@ class FormParser:
         max_fields: int | float = 1000,
         max_part_size: int = 1024 * 1024,  # 1MB
     ) -> None:
-        assert multipart is not None, "The `python-multipart` library must be installed to use form parsing."
         self.headers = headers
         self.stream = stream
         self.max_fields = max_fields
@@ -122,7 +105,7 @@ class FormParser:
             "on_field_data": self.on_field_data,
             "on_field_end": self.on_field_end,
         }
-        parser = multipart.QuerystringParser(callbacks)
+        parser = QuerystringParser(callbacks)
 
         async for chunk in self.stream:
             parser.write(chunk)
@@ -146,7 +129,6 @@ class MultiPartParser:
         max_fields: int | float = 1000,
         max_part_size: int = 1024 * 1024,  # 1MB
     ) -> None:
-        assert multipart is not None, "The `python-multipart` library must be installed to use form parsing."
         self.headers = headers
         self.stream = stream
         self.max_files = max_files
@@ -260,7 +242,7 @@ class MultiPartParser:
         }
 
         try:
-            parser = multipart.MultipartParser(boundary, callbacks)
+            parser = MultipartParser(boundary, callbacks)
             # Feed the parser with data from the request.
             async for chunk in self.stream:
                 parser.write(chunk)

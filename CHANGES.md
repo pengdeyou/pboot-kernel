@@ -1,6 +1,23 @@
 pboot-kernel
 ============
 
+Version 3.0.0
+-------------
+
+Two dependencies are gone, so the install is down to ``anyio`` and
+``pboot-typing``.
+
+-   ``python-multipart`` is replaced by ``pboot/kernel/_multipart.py``, which
+    parses ``multipart/form-data`` and ``application/x-www-form-urlencoded``
+    bodies with the same callback interface, the same limits (256-byte
+    boundary, 8 part headers, 4224 bytes of headers) and the same errors. The
+    C accelerator and the RFC 2231 handling were never reached by
+    ``formparsers``; what was, is now ours and is pure Python.
+-   ``typing_extensions`` is replaced by ``pboot.typing`` from ``pboot-typing``.
+-   ``Request.form()`` no longer has an "install python-multipart" branch, and
+    ``pboot/kernel/requests.py`` imports ``parse_options_header`` from the new
+    module.
+
 Version 2.0.1
 -------------
 

@@ -12,28 +12,19 @@ import anyio
 from pboot.kernel._utils import AwaitableOrContextManager, AwaitableOrContextManagerWrapper
 from pboot.kernel.datastructures import URL, Address, FormData, Headers, QueryParams, State
 from pboot.kernel.exceptions import HTTPException
+from pboot.kernel._multipart import parse_options_header
 from pboot.kernel.formparsers import FormParser, MultiPartException, MultiPartParser
 from pboot.kernel.types import Message, Receive, Scope, Send
 
 if TYPE_CHECKING:
-    from python_multipart.multipart import parse_options_header
-
     from pboot.kernel.applications import Starlette
     from pboot.kernel.middleware.sessions import Session
     from pboot.kernel.routing import Router
-else:
-    try:
-        try:
-            from python_multipart.multipart import parse_options_header
-        except ModuleNotFoundError:  # pragma: no cover
-            from multipart.multipart import parse_options_header
-    except ModuleNotFoundError:  # pragma: no cover
-        parse_options_header = None
 
 if sys.version_info >= (3, 13):  # pragma: no cover
     from typing import TypeVar
 else:  # pragma: no cover
-    from typing_extensions import TypeVar
+    from pboot.typing import TypeVar
 
 SERVER_PUSH_HEADERS_TO_COPY = {
     "accept",
