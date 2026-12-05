@@ -2,14 +2,14 @@ from collections.abc import Iterator
 
 import pytest
 
-from kernel import status
-from kernel.endpoints import HTTPEndpoint, WebSocketEndpoint
-from kernel.requests import Request
-from kernel.responses import PlainTextResponse
-from kernel.routing import Route, Router
-from kernel.testclient import TestClient
-from kernel.types import Message, Scope
-from kernel.websockets import WebSocket
+from pboot.kernel import status
+from pboot.kernel.endpoints import HTTPEndpoint, WebSocketEndpoint
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import PlainTextResponse
+from pboot.kernel.routing import Route, Router
+from pboot.kernel.testclient import TestClient
+from pboot.kernel.types import Message, Scope
+from pboot.kernel.websockets import WebSocket
 from tests.types import TestClientFactory
 
 

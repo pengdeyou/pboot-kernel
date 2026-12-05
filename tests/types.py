@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Protocol
 
 import httpx2 as httpx
 
-from kernel.testclient import TestClient
-from kernel.types import ASGIApp
+from pboot.kernel.testclient import TestClient
+from pboot.kernel.types import ASGIApp
 
 if TYPE_CHECKING:
 

@@ -10,16 +10,16 @@ import anyio
 import pytest
 from anyio.abc import TaskStatus
 
-from kernel.applications import Starlette
-from kernel.background import BackgroundTask
-from kernel.middleware import Middleware, _MiddlewareFactory
-from kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from kernel.requests import ClientDisconnect, Request
-from kernel.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
-from kernel.routing import Route, WebSocketRoute
-from kernel.testclient import TestClient
-from kernel.types import ASGIApp, Message, Receive, Scope, Send
-from kernel.websockets import WebSocket
+from pboot.kernel.applications import Starlette
+from pboot.kernel.background import BackgroundTask
+from pboot.kernel.middleware import Middleware, _MiddlewareFactory
+from pboot.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from pboot.kernel.requests import ClientDisconnect, Request
+from pboot.kernel.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
+from pboot.kernel.routing import Route, WebSocketRoute
+from pboot.kernel.testclient import TestClient
+from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot.kernel.websockets import WebSocket
 from tests.types import TestClientFactory
 
 

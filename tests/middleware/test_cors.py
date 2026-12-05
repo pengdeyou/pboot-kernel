@@ -1,10 +1,10 @@
-from kernel.applications import Starlette
-from kernel.middleware import Middleware
-from kernel.middleware.cors import CORSMiddleware
-from kernel.middleware.gzip import GZipMiddleware
-from kernel.requests import Request
-from kernel.responses import PlainTextResponse
-from kernel.routing import Route
+from pboot.kernel.applications import Starlette
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.cors import CORSMiddleware
+from pboot.kernel.middleware.gzip import GZipMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import PlainTextResponse
+from pboot.kernel.routing import Route
 from tests.types import TestClientFactory
 
 

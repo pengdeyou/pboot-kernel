@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from kernel.applications import Starlette
-from kernel.middleware import Middleware
-from kernel.middleware.trustedhost import TrustedHostMiddleware
-from kernel.requests import Request
-from kernel.responses import PlainTextResponse
-from kernel.routing import Route
+from pboot.kernel.applications import Starlette
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.trustedhost import TrustedHostMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import PlainTextResponse
+from pboot.kernel.routing import Route
 from tests.types import TestClientFactory
 
 

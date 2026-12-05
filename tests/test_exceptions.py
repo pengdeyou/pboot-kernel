@@ -4,13 +4,13 @@ from typing import Any
 import pytest
 from pytest import MonkeyPatch
 
-from kernel.exceptions import HTTPException, WebSocketException
-from kernel.middleware.exceptions import ExceptionMiddleware
-from kernel.requests import Request
-from kernel.responses import JSONResponse, PlainTextResponse
-from kernel.routing import Route, Router, WebSocketRoute
-from kernel.testclient import TestClient
-from kernel.types import Receive, Scope, Send
+from pboot.kernel.exceptions import HTTPException, WebSocketException
+from pboot.kernel.middleware.exceptions import ExceptionMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import JSONResponse, PlainTextResponse
+from pboot.kernel.routing import Route, Router, WebSocketRoute
+from pboot.kernel.testclient import TestClient
+from pboot.kernel.types import Receive, Scope, Send
 from tests.types import TestClientFactory
 
 
@@ -204,7 +204,7 @@ def test_http_exception_does_not_use_threadpool(client: TestClient, monkeypatch:
     Verify that handling HTTPException does not invoke run_in_threadpool,
     confirming the handler correctly runs in the main async context.
     """
-    from kernel import _exception_handler
+    from pboot.kernel import _exception_handler
 
     # Replace run_in_threadpool with a function that raises an error
     def mock_run_in_threadpool(*args: Any, **kwargs: Any) -> None:

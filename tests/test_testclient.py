@@ -13,16 +13,16 @@ import pytest
 import sniffio
 import trio.lowlevel
 
-from kernel.applications import Starlette
-from kernel.background import BackgroundTask
-from kernel.exceptions import StarletteDeprecationWarning
-from kernel.middleware import Middleware
-from kernel.requests import Request
-from kernel.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
-from kernel.routing import Route
-from kernel.testclient import ASGIInstance, TestClient
-from kernel.types import ASGIApp, Message, Receive, Scope, Send
-from kernel.websockets import WebSocket, WebSocketDisconnect
+from pboot.kernel.applications import Starlette
+from pboot.kernel.background import BackgroundTask
+from pboot.kernel.exceptions import StarletteDeprecationWarning
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
+from pboot.kernel.routing import Route
+from pboot.kernel.testclient import ASGIInstance, TestClient
+from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot.kernel.websockets import WebSocket, WebSocketDisconnect
 from tests.types import TestClientFactory
 
 

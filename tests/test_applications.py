@@ -9,19 +9,19 @@ from typing import TypedDict
 import anyio.from_thread
 import pytest
 
-from kernel import status
-from kernel.applications import Starlette
-from kernel.endpoints import HTTPEndpoint
-from kernel.exceptions import HTTPException, WebSocketException
-from kernel.middleware import Middleware
-from kernel.middleware.trustedhost import TrustedHostMiddleware
-from kernel.requests import Request
-from kernel.responses import JSONResponse, PlainTextResponse
-from kernel.routing import Host, Mount, Route, Router, WebSocketRoute
-from kernel.staticfiles import StaticFiles
-from kernel.testclient import TestClient, WebSocketDenialResponse
-from kernel.types import ASGIApp, Receive, Scope, Send
-from kernel.websockets import WebSocket
+from pboot.kernel import status
+from pboot.kernel.applications import Starlette
+from pboot.kernel.endpoints import HTTPEndpoint
+from pboot.kernel.exceptions import HTTPException, WebSocketException
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.trustedhost import TrustedHostMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import JSONResponse, PlainTextResponse
+from pboot.kernel.routing import Host, Mount, Route, Router, WebSocketRoute
+from pboot.kernel.staticfiles import StaticFiles
+from pboot.kernel.testclient import TestClient, WebSocketDenialResponse
+from pboot.kernel.types import ASGIApp, Receive, Scope, Send
+from pboot.kernel.websockets import WebSocket
 from tests.types import TestClientFactory
 
 
@@ -413,8 +413,8 @@ deprecated_lifespan = pytest.mark.filterwarnings(
     r"ignore"
     r":(async )?generator function lifespans are deprecated, use an "
     r"@contextlib\.asynccontextmanager function instead"
-    r":kernel.exceptions.StarletteDeprecationWarning"
-    r":kernel.routing"
+    r":pboot.kernel.exceptions.StarletteDeprecationWarning"
+    r":pboot.kernel.routing"
 )
 
 

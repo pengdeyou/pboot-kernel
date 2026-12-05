@@ -7,13 +7,13 @@ from pathlib import Path
 import anyio
 import pytest
 
-from kernel.applications import Starlette
-from kernel.middleware import Middleware
-from kernel.middleware.gzip import GZipMiddleware, GZipResponder
-from kernel.requests import Request
-from kernel.responses import ContentStream, FileResponse, PlainTextResponse, StreamingResponse
-from kernel.routing import Route
-from kernel.types import Message, Receive, Scope, Send
+from pboot.kernel.applications import Starlette
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.gzip import GZipMiddleware, GZipResponder
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import ContentStream, FileResponse, PlainTextResponse, StreamingResponse
+from pboot.kernel.routing import Route
+from pboot.kernel.types import Message, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 

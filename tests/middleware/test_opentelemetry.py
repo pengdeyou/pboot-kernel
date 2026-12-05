@@ -11,15 +11,15 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind, StatusCode
 
-from kernel.applications import Starlette
-from kernel.middleware import Middleware
-from kernel.middleware.opentelemetry import OpenTelemetryMiddleware
-from kernel.requests import Request
-from kernel.responses import PlainTextResponse
-from kernel.routing import BaseRoute, Host, Match, Mount, Route, Router, WebSocketRoute
-from kernel.testclient import TestClient
-from kernel.types import ASGIApp, Message, Receive, Scope, Send
-from kernel.websockets import WebSocket
+from pboot.kernel.applications import Starlette
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.opentelemetry import OpenTelemetryMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import PlainTextResponse
+from pboot.kernel.routing import BaseRoute, Host, Match, Mount, Route, Router, WebSocketRoute
+from pboot.kernel.testclient import TestClient
+from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot.kernel.websockets import WebSocket
 from tests.types import TestClientFactory
 
 

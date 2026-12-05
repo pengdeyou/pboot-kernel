@@ -8,10 +8,10 @@ from unittest.mock import AsyncMock
 import anyio
 import pytest
 
-from kernel.datastructures import URL, Address, State
-from kernel.requests import ClientDisconnect, Request
-from kernel.responses import JSONResponse, PlainTextResponse, Response
-from kernel.types import Message, Receive, Scope, Send
+from pboot.kernel.datastructures import URL, Address, State
+from pboot.kernel.requests import ClientDisconnect, Request
+from pboot.kernel.responses import JSONResponse, PlainTextResponse, Response
+from pboot.kernel.types import Message, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 
@@ -686,10 +686,10 @@ def test_request_url_outside_kernel_context(test_client_factory: TestClientFacto
 
 
 def test_request_url_kernel_context(test_client_factory: TestClientFactory) -> None:
-    from kernel.applications import Starlette
-    from kernel.middleware import Middleware
-    from kernel.routing import Route
-    from kernel.types import ASGIApp
+    from pboot.kernel.applications import Starlette
+    from pboot.kernel.middleware import Middleware
+    from pboot.kernel.routing import Route
+    from pboot.kernel.types import ASGIApp
 
     url_for = None
 

@@ -4,11 +4,11 @@ from contextvars import ContextVar
 import anyio
 import pytest
 
-from kernel.applications import Starlette
-from kernel.concurrency import iterate_in_threadpool, run_until_first_complete
-from kernel.requests import Request
-from kernel.responses import Response
-from kernel.routing import Route
+from pboot.kernel.applications import Starlette
+from pboot.kernel.concurrency import iterate_in_threadpool, run_until_first_complete
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import Response
+from pboot.kernel.routing import Route
 from tests.types import TestClientFactory
 
 

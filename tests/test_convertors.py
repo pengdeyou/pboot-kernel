@@ -4,11 +4,11 @@ from uuid import UUID
 
 import pytest
 
-from kernel import convertors
-from kernel.convertors import Convertor, register_url_convertor
-from kernel.requests import Request
-from kernel.responses import JSONResponse
-from kernel.routing import Route, Router
+from pboot.kernel import convertors
+from pboot.kernel.convertors import Convertor, register_url_convertor
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import JSONResponse
+from pboot.kernel.routing import Route, Router
 from tests.types import TestClientFactory
 
 

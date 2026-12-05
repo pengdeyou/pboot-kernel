@@ -3,14 +3,14 @@
 The ASGI kernel that ships with [pboot](https://gitee.com/pboot-org/pboot).
 
 It is a fork of **Starlette 1.10.0** (BSD-3-Clause, Encode/Kludex) with the
-import package renamed to `kernel`. Same routing, same middleware, same
+import package moved under the `pboot` namespace, as `pboot.kernel`. Same routing, same middleware, same
 request/response objects, same test client — pboot calls it exactly the way it
 called starlette, so the rename is the only thing that changed.
 
 ```python
-from kernel.applications import Starlette
-from kernel.responses import JSONResponse
-from kernel.routing import Route
+from pboot.kernel.applications import Starlette
+from pboot.kernel.responses import JSONResponse
+from pboot.kernel.routing import Route
 
 async def homepage(request):
     return JSONResponse({"hello": "world"})

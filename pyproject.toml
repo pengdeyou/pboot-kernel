@@ -1,6 +1,6 @@
 [project]
 name = "pboot-kernel"
-version = "1.10.0.1"
+version = "2.0.0"
 description = "The ASGI kernel that ships with pboot — a Starlette 1.10.0 fork."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -50,10 +50,11 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
-path = "src/kernel/__init__.py"
+path = "src/pboot/kernel/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/kernel"]
+only-include = ["src/pboot/kernel"]
+sources = ["src"]
 
 [tool.ruff]
 line-length = 120
@@ -74,8 +75,8 @@ addopts = "-rXs --strict-config --strict-markers"
 xfail_strict = true
 filterwarnings = [
     "error",
-    "ignore: run_until_first_complete is deprecated and will be removed in a future version.:kernel.exceptions.StarletteDeprecationWarning",
-    "ignore: kernel.middleware.wsgi is deprecated and will be removed in a future release.*:kernel.exceptions.StarletteDeprecationWarning",
+    "ignore: run_until_first_complete is deprecated and will be removed in a future version.:pboot.kernel.exceptions.StarletteDeprecationWarning",
+    "ignore: pboot.kernel.middleware.wsgi is deprecated and will be removed in a future release.*:pboot.kernel.exceptions.StarletteDeprecationWarning",
     "ignore: Use 'content=<...>' to upload raw bytes/text content.:DeprecationWarning",
-    "ignore: Using `httpx` with `kernel.testclient` is deprecated.*:kernel.exceptions.StarletteDeprecationWarning",
+    "ignore: Using `httpx` with `pboot.kernel.testclient` is deprecated.*:pboot.kernel.exceptions.StarletteDeprecationWarning",
 ]

@@ -14,19 +14,19 @@ except ImportError:  # pragma: no cover - Requires the `dev` dependency group.
 else:
     HAS_BLOCKBUSTER = True
 
-from kernel.testclient import TestClient
+from pboot.kernel.testclient import TestClient
 from tests.types import TestClientFactory
 
 
 @pytest.fixture(autouse=HAS_BLOCKBUSTER)
 def blockbuster() -> Iterator[None]:
-    bb = BlockBuster("kernel")
+    bb = BlockBuster("pboot.kernel")
     if sys.version_info >= (3, 15):  # pragma: no cover - Requires Python 3.15 or newer.
         # Python 3.15 makes ScandirIterator immutable.
-        bb.functions["os.scandir"] = BlockBusterFunction(None, "os.scandir", scanned_modules="kernel")
+        bb.functions["os.scandir"] = BlockBusterFunction(None, "os.scandir", scanned_modules="pboot.kernel")
     bb.functions["os.stat"].can_block_in("/mimetypes.py", "init")
     bb.functions["os.stat"].can_block_in("<frozen linecache>", {"checkcache", "updatecache"})
-    bb.functions["io.BufferedReader.read"].can_block_in("/kernel/testclient.py", "receive")
+    bb.functions["io.BufferedReader.read"].can_block_in("/pboot/kernel/testclient.py", "receive")
     bb.activate()
     try:
         yield

@@ -6,13 +6,13 @@ from pathlib import Path
 import jinja2
 import pytest
 
-from kernel.applications import Starlette
-from kernel.middleware import Middleware
-from kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from kernel.requests import Request
-from kernel.responses import Response
-from kernel.routing import Route
-from kernel.templating import Jinja2Templates
+from pboot.kernel.applications import Starlette
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import Response
+from pboot.kernel.routing import Route
+from pboot.kernel.templating import Jinja2Templates
 from tests.types import TestClientFactory
 
 

@@ -4,15 +4,15 @@ from collections.abc import Awaitable, Callable
 
 import pytest
 
-from kernel.applications import Starlette
-from kernel.exceptions import HTTPException
-from kernel.middleware import Middleware
-from kernel.middleware.base import BaseHTTPMiddleware
-from kernel.middleware.body_limit import MAX_BODY_SIZE_SCOPE_KEY, RequestBodyLimitMiddleware
-from kernel.requests import Request
-from kernel.responses import PlainTextResponse, Response
-from kernel.routing import Mount, Route, Router
-from kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot.kernel.applications import Starlette
+from pboot.kernel.exceptions import HTTPException
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.base import BaseHTTPMiddleware
+from pboot.kernel.middleware.body_limit import MAX_BODY_SIZE_SCOPE_KEY, RequestBodyLimitMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import PlainTextResponse, Response
+from pboot.kernel.routing import Mount, Route, Router
+from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 

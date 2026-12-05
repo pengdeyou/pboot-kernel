@@ -16,13 +16,13 @@ import httpx2 as httpx
 import pytest
 from python_multipart import MultipartParser
 
-from kernel import status
-from kernel.background import BackgroundTask
-from kernel.datastructures import Headers
-from kernel.requests import ClientDisconnect, Request
-from kernel.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
-from kernel.testclient import TestClient
-from kernel.types import Message, Receive, Scope, Send
+from pboot.kernel import status
+from pboot.kernel.background import BackgroundTask
+from pboot.kernel.datastructures import Headers
+from pboot.kernel.requests import ClientDisconnect, Request
+from pboot.kernel.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
+from pboot.kernel.testclient import TestClient
+from pboot.kernel.types import Message, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 

@@ -1,6 +1,28 @@
 pboot-kernel
 ============
 
+Version 2.0.0
+-------------
+
+The import package moved from ``kernel`` to ``pboot.kernel``, so this is a
+major release: ``from kernel import Request`` is now
+``from pboot.kernel import Request``.
+
+-   One namespace for the whole stack. ``core``, ``kernel``, ``validator`` and
+    ``view`` were four generic top-level names: ``kernel``, ``core`` and
+    ``validator`` are all taken on PyPI, and any of the four could be shadowed
+    by a local variable of the same name. Under ``pboot.*`` the import says what
+    it belongs to and nothing else can claim the name.
+
+-   The wheel ships ``pboot/kernel/**`` and deliberately does **not** ship
+    ``pboot/__init__.py``: that file belongs to the ``pboot`` distribution, and
+    two distributions writing the same path would fight over it on uninstall.
+    The consequence is that this package is a component rather than a
+    standalone library — install it together with ``pboot``.
+
+-   No API change. Class names, function signatures and the four
+    ``starlette.*`` scope keys are untouched; only the import path moved.
+
 Version 1.10.0.1
 ---------------
 

@@ -2,13 +2,13 @@ import re
 
 import pytest
 
-from kernel.applications import Starlette
-from kernel.middleware import Middleware
-from kernel.middleware.sessions import Session, SessionMiddleware
-from kernel.requests import Request
-from kernel.responses import JSONResponse
-from kernel.routing import Mount, Route
-from kernel.testclient import TestClient
+from pboot.kernel.applications import Starlette
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.sessions import Session, SessionMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import JSONResponse
+from pboot.kernel.routing import Mount, Route
+from pboot.kernel.testclient import TestClient
 from tests.types import TestClientFactory
 
 

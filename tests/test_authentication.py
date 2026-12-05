@@ -8,15 +8,15 @@ from urllib.parse import urlencode
 
 import pytest
 
-from kernel.applications import Starlette
-from kernel.authentication import AuthCredentials, AuthenticationBackend, AuthenticationError, SimpleUser, requires
-from kernel.endpoints import HTTPEndpoint
-from kernel.middleware import Middleware
-from kernel.middleware.authentication import AuthenticationMiddleware
-from kernel.requests import HTTPConnection, Request
-from kernel.responses import JSONResponse, Response
-from kernel.routing import Route, WebSocketRoute
-from kernel.websockets import WebSocket, WebSocketDisconnect
+from pboot.kernel.applications import Starlette
+from pboot.kernel.authentication import AuthCredentials, AuthenticationBackend, AuthenticationError, SimpleUser, requires
+from pboot.kernel.endpoints import HTTPEndpoint
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.authentication import AuthenticationMiddleware
+from pboot.kernel.requests import HTTPConnection, Request
+from pboot.kernel.responses import JSONResponse, Response
+from pboot.kernel.routing import Route, WebSocketRoute
+from pboot.kernel.websockets import WebSocket, WebSocketDisconnect
 from tests.types import TestClientFactory
 
 AsyncEndpoint = Callable[..., Awaitable[Response]]

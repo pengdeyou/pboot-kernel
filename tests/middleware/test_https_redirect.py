@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from kernel.applications import Starlette
-from kernel.middleware import Middleware
-from kernel.middleware.httpsredirect import HTTPSRedirectMiddleware
-from kernel.requests import Request
-from kernel.responses import PlainTextResponse
-from kernel.routing import Route
-from kernel.types import Receive, Scope, Send
+from pboot.kernel.applications import Starlette
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.httpsredirect import HTTPSRedirectMiddleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import PlainTextResponse
+from pboot.kernel.routing import Route
+from pboot.kernel.types import Receive, Scope, Send
 from tests.types import TestClientFactory
 
 

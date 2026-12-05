@@ -9,15 +9,15 @@ from typing import Never, TypedDict
 
 import pytest
 
-from kernel.applications import Starlette
-from kernel.exceptions import HTTPException
-from kernel.middleware import Middleware
-from kernel.requests import Request
-from kernel.responses import JSONResponse, PlainTextResponse, Response
-from kernel.routing import Host, Mount, NoMatchFound, Route, Router, WebSocketRoute
-from kernel.testclient import TestClient
-from kernel.types import ASGIApp, Message, Receive, Scope, Send
-from kernel.websockets import WebSocket, WebSocketDisconnect
+from pboot.kernel.applications import Starlette
+from pboot.kernel.exceptions import HTTPException
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import JSONResponse, PlainTextResponse, Response
+from pboot.kernel.routing import Host, Mount, NoMatchFound, Route, Router, WebSocketRoute
+from pboot.kernel.testclient import TestClient
+from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
+from pboot.kernel.websockets import WebSocket, WebSocketDisconnect
 from tests.types import TestClientFactory
 
 

@@ -13,14 +13,14 @@ from unittest import mock
 
 import pytest
 
-from kernel.applications import Starlette
-from kernel.datastructures import FormData, Headers, UploadFile
-from kernel.exceptions import StarletteDeprecationWarning
-from kernel.formparsers import FormMessage, FormParser, MultiPartException, MultiPartParser
-from kernel.requests import Request
-from kernel.responses import JSONResponse
-from kernel.routing import Mount
-from kernel.types import ASGIApp, Receive, Scope, Send
+from pboot.kernel.applications import Starlette
+from pboot.kernel.datastructures import FormData, Headers, UploadFile
+from pboot.kernel.exceptions import StarletteDeprecationWarning
+from pboot.kernel.formparsers import FormMessage, FormParser, MultiPartException, MultiPartParser
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import JSONResponse
+from pboot.kernel.routing import Mount
+from pboot.kernel.types import ASGIApp, Receive, Scope, Send
 from tests.types import TestClientFactory
 
 
@@ -342,7 +342,7 @@ class ThreadTrackingSpooledTemporaryFile(SpooledTemporaryFile[bytes]):
 @pytest.fixture
 def mock_spooled_temporary_file() -> Generator[None]:
     try:
-        with mock.patch("kernel.formparsers.SpooledTemporaryFile", ThreadTrackingSpooledTemporaryFile):
+        with mock.patch("pboot.kernel.formparsers.SpooledTemporaryFile", ThreadTrackingSpooledTemporaryFile):
             yield
     finally:
         ThreadTrackingSpooledTemporaryFile.rollover_threads.clear()
@@ -1063,7 +1063,7 @@ async def test_multipart_closes_tempfile_on_stream_error() -> None:
     tempfile = SpooledTemporaryFile[bytes]()
 
     with (
-        mock.patch("kernel.formparsers.SpooledTemporaryFile", return_value=tempfile),
+        mock.patch("pboot.kernel.formparsers.SpooledTemporaryFile", return_value=tempfile),
         pytest.raises(RuntimeError, match="stream failed"),
     ):
         await parser.parse()
@@ -1088,7 +1088,7 @@ def test_multipart_closes_tempfile_on_oserror(
 
     async def error_app(scope: Scope, receive: Receive, send: Send) -> None:
         request = Request(scope, receive)
-        with mock.patch("kernel.formparsers.SpooledTemporaryFile", FailingSpooledTemporaryFile):
+        with mock.patch("pboot.kernel.formparsers.SpooledTemporaryFile", FailingSpooledTemporaryFile):
             await request.form()
 
     client = test_client_factory(error_app)

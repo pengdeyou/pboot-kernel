@@ -8,15 +8,15 @@ from typing import Any
 import anyio
 import pytest
 
-from kernel.applications import Starlette
-from kernel.exceptions import HTTPException
-from kernel.middleware import Middleware
-from kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from kernel.requests import Request
-from kernel.responses import Response
-from kernel.routing import Mount
-from kernel.staticfiles import StaticFiles
-from kernel.websockets import WebSocketDisconnect
+from pboot.kernel.applications import Starlette
+from pboot.kernel.exceptions import HTTPException
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import Response
+from pboot.kernel.routing import Mount
+from pboot.kernel.staticfiles import StaticFiles
+from pboot.kernel.websockets import WebSocketDisconnect
 from tests.types import TestClientFactory
 
 
@@ -530,7 +530,7 @@ def test_staticfiles_unhandled_os_error_returns_500(
     app = Starlette(routes=routes)
     client = test_client_factory(app, raise_server_exceptions=False)
 
-    monkeypatch.setattr("kernel.staticfiles.StaticFiles.lookup_path", mock_timeout)
+    monkeypatch.setattr("pboot.kernel.staticfiles.StaticFiles.lookup_path", mock_timeout)
 
     response = client.get("/example.txt")
     assert response.status_code == 500

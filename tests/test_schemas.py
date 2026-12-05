@@ -1,10 +1,10 @@
-from kernel.applications import Starlette
-from kernel.endpoints import HTTPEndpoint
-from kernel.requests import Request
-from kernel.responses import Response
-from kernel.routing import Host, Mount, Route, Router, WebSocketRoute
-from kernel.schemas import SchemaGenerator
-from kernel.websockets import WebSocket
+from pboot.kernel.applications import Starlette
+from pboot.kernel.endpoints import HTTPEndpoint
+from pboot.kernel.requests import Request
+from pboot.kernel.responses import Response
+from pboot.kernel.routing import Host, Mount, Route, Router, WebSocketRoute
+from pboot.kernel.schemas import SchemaGenerator
+from pboot.kernel.websockets import WebSocket
 from tests.types import TestClientFactory
 
 schemas = SchemaGenerator({"openapi": "3.2.0", "info": {"title": "Example API", "version": "1.0"}})

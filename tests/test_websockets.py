@@ -7,11 +7,11 @@ import anyio
 import pytest
 from anyio.abc import ObjectReceiveStream, ObjectSendStream
 
-from kernel import status
-from kernel.responses import FileResponse, Response, StreamingResponse
-from kernel.testclient import WebSocketDenialResponse
-from kernel.types import Message, Receive, Scope, Send
-from kernel.websockets import WebSocket, WebSocketDisconnect, WebSocketDisconnected, WebSocketState
+from pboot.kernel import status
+from pboot.kernel.responses import FileResponse, Response, StreamingResponse
+from pboot.kernel.testclient import WebSocketDenialResponse
+from pboot.kernel.types import Message, Receive, Scope, Send
+from pboot.kernel.websockets import WebSocket, WebSocketDisconnect, WebSocketDisconnected, WebSocketState
 from tests.types import TestClientFactory
 
 
