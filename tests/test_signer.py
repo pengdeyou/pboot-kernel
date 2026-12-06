@@ -23,7 +23,7 @@ itsdangerous = pytest.importorskip("itsdangerous")
 @pytest.mark.parametrize("key", ["secret", b"secret", ["old-secret", "new-secret"]])
 @pytest.mark.parametrize("salt", [None, b"itsdangerous.Signer", "custom-salt"])
 @pytest.mark.parametrize("key_derivation", ["django-concat", "concat", "hmac", "none"])
-def test_signer_matches_upstream(key: t.Any, salt: t.Any, key_derivation: str) -> None:
+def test_signer_matches_reference(key: t.Any, salt: t.Any, key_derivation: str) -> None:
     kwargs: dict[str, t.Any] = {"key_derivation": key_derivation}
     if salt is not None:
         kwargs["salt"] = salt
@@ -34,11 +34,11 @@ def test_signer_matches_upstream(key: t.Any, salt: t.Any, key_derivation: str) -
     assert signed == theirs.sign(b"payload")
     assert ours.unsign(signed) == b"payload"
     assert theirs.unsign(signed) == b"payload"
-    # Cross-verification: values signed upstream are still accepted here.
+    # Cross-verification: values signed by older releases are still accepted here.
     assert ours.unsign(theirs.sign(b"payload")) == b"payload"
 
 
-def test_signer_matches_upstream_with_alternative_digest() -> None:
+def test_signer_matches_reference_with_alternative_digest() -> None:
     kwargs = {"digest_method": hashlib.sha256}
     ours = Signer("secret", **kwargs)
     theirs = itsdangerous.Signer("secret", **kwargs)
@@ -54,7 +54,7 @@ def test_signer_rejects_tampered_value() -> None:
         signer.unsign(b"no-separator")
 
 
-def test_timestamp_signer_matches_upstream(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_timestamp_signer_matches_reference(monkeypatch: pytest.MonkeyPatch) -> None:
     fixed = 1_700_000_000
     monkeypatch.setattr(TimestampSigner, "get_timestamp", lambda self: fixed)
     monkeypatch.setattr(itsdangerous.TimestampSigner, "get_timestamp", lambda self: fixed)
@@ -85,7 +85,7 @@ def test_timestamp_signer_rejects_future_timestamp(monkeypatch: pytest.MonkeyPat
 
 
 @pytest.mark.parametrize("payload", [{"a": 1}, {"name": "hello", "list": [1, 2, 3]}, {"big": "x" * 400}])
-def test_url_safe_serializer_matches_upstream(payload: t.Any) -> None:
+def test_url_safe_serializer_matches_reference(payload: t.Any) -> None:
     ours = URLSafeSerializer("secret")
     theirs = itsdangerous.URLSafeSerializer("secret")
     dumped = ours.dumps(payload)
@@ -94,7 +94,7 @@ def test_url_safe_serializer_matches_upstream(payload: t.Any) -> None:
     assert theirs.loads(dumped) == payload
 
 
-def test_url_safe_serializer_compresses_like_upstream() -> None:
+def test_url_safe_serializer_compresses_the_same_way() -> None:
     payload = {"big": "x" * 400}
     ours = URLSafeSerializer("secret").dumps(payload)
     assert ours.split(".", 1)[1].startswith(".") or isinstance(ours, str)
@@ -102,7 +102,7 @@ def test_url_safe_serializer_compresses_like_upstream() -> None:
 
 @pytest.mark.parametrize("salt", [None, "session-salt"])
 @pytest.mark.parametrize("key_derivation", ["django-concat", "hmac"])
-def test_url_safe_timed_serializer_matches_upstream(
+def test_url_safe_timed_serializer_matches_reference(
     salt: t.Any, key_derivation: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fixed = 1_700_000_000

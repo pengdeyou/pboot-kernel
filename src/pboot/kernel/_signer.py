@@ -4,7 +4,7 @@ This module replaces the ``itsdangerous`` dependency with an implementation
 that is byte-for-byte compatible with it on the wire, so cookies signed by an
 older pboot release keep validating after an upgrade.
 
-The layout follows the upstream library on purpose: ``Signer`` derives a key
+The layout follows the established signing convention: ``Signer`` derives a key
 from ``(salt, secret_key)`` and appends a base64 signature, ``TimestampSigner``
 prefixes the signature with a base64 timestamp, and the ``Serializer`` family
 wraps that into ``dumps``/``loads``.
