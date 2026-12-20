@@ -9,7 +9,7 @@ from pboot.kernel.authentication import (
     UnauthenticatedUser,
 )
 from pboot.kernel.requests import HTTPConnection
-from pboot.kernel.responses import PlainTextResponse, Response
+from pboot.kernel.responses import JSONResponse, PlainTextResponse, Response
 from pboot.kernel.types import ASGIApp, Receive, Scope, Send
 
 
@@ -49,4 +49,8 @@ class AuthenticationMiddleware:
 
     @staticmethod
     def default_on_error(conn: HTTPConnection, exc: Exception) -> Response:
-        return PlainTextResponse(str(exc), status_code=400)
+        """认证失败 → 401 ✓ + 统一外壳 ✓（`code=4010` ✓ 前 3 位是 HTTP 状态 ✓）。
+
+        **不泄漏原因** ✓（W24 ✓）—— 客户端只看到笼统的话 ✓ 细节只进日志 ✓。
+        """
+        return JSONResponse({"code": 4010, "message": "error"}, status_code=401)

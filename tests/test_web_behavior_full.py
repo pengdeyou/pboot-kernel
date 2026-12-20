@@ -156,3 +156,222 @@ def test_w22_cors_preflight(test_client_factory: TestClientFactory) -> None:
 
     denied = client.options("/c", headers={"Origin": "http://evil.com"})
     assert denied.headers.get("access-control-allow-origin") is None, "不允许的来源不应带 CORS 头"
+
+
+# ---------- W06 / W07 统一外壳与错误码 ----------
+
+
+def test_w06_w07_envelope(test_client_factory: TestClientFactory) -> None:
+    """统一外壳 ✓（成功与失败都是 ✓）+ 4 位错误码 ✓（前 3 位是 HTTP 状态 ✓）。"""
+    import json
+
+    from pboot.kernel.exceptions import HTTPException
+    from pboot.kernel.middleware.envelope import EnvelopeMiddleware
+    from pboot.kernel.responses import JSONResponse
+
+    async def data_endpoint(request: Request) -> Response:
+        return JSONResponse({"id": 1})
+
+    async def err_endpoint(request: Request) -> Response:
+        raise HTTPException(status_code=400, detail="参数不对")
+
+    inner = PbootApp(
+        routes=[
+            Route("/data", data_endpoint, methods=["GET"]),
+            Route("/err", err_endpoint, methods=["GET"]),
+        ]
+    )
+
+    async def http_handler(request: Request, exc: HTTPException) -> Response:
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+
+    inner.add_exception_handler(HTTPException, http_handler)
+
+    app = EnvelopeMiddleware(inner)
+    client = test_client_factory(app)
+
+    ok = client.get("/data")
+    assert ok.status_code == 200
+    payload = json.loads(ok.content)
+    assert payload["code"] == 200, payload
+    assert payload["message"] == "success", payload
+    assert payload["data"] == {"id": 1}, payload
+
+    bad = client.get("/err")
+    assert bad.status_code == 400
+    payload = json.loads(bad.content)
+    assert payload["code"] == 4000, "4 位码前 3 位是 HTTP 状态：" + str(payload)
+    assert payload["message"] == "error", payload
+
+
+def test_w06_no_data_field(test_client_factory: TestClientFactory) -> None:
+    """没有数据时不出现 data 字段 ✓（不是 data:null ✓）。"""
+    import json
+
+    from pboot.kernel.middleware.envelope import EnvelopeMiddleware
+    from pboot.kernel.responses import JSONResponse
+
+    async def empty_endpoint(request: Request) -> Response:
+        return JSONResponse({})
+
+    app = EnvelopeMiddleware(PbootApp(routes=[Route("/empty", empty_endpoint, methods=["GET"])]))
+    client = test_client_factory(app)
+
+    payload = json.loads(client.get("/empty").content)
+    assert "data" not in payload, payload
+
+
+# ---------- W09 panic 兜底 ----------
+
+
+def test_w09_panic_recovered(test_client_factory: TestClientFactory) -> None:
+    """panic → 500 ✓；不泄漏细节 ✓；服务不崩 ✓（其它请求照常 ✓）。"""
+    async def boom_endpoint(request: Request) -> Response:
+        raise RuntimeError("数据库密码是 hunter2 /Users/secret/path.sql")
+
+    app = PbootApp(
+        routes=[
+            Route("/boom", boom_endpoint, methods=["GET"]),
+            Route("/ok", ok_endpoint, methods=["GET"]),
+        ]
+    )
+    client = test_client_factory(app, raise_server_exceptions=False)
+
+    failed = client.get("/boom")
+    assert failed.status_code == 500
+    assert b"hunter2" not in failed.content, "异常细节泄漏了"
+    assert b"/Users/secret" not in failed.content, "文件路径泄漏了"
+
+    # 服务不崩 ✓
+    assert client.get("/ok").content == b"ok"
+
+
+# ---------- W10 来源绑定 ----------
+
+
+def test_w10_source_binding(test_client_factory: TestClientFactory) -> None:
+    """path / query / header / json 四种来源 ✓。"""
+    import json
+
+    async def bind_endpoint(request: Request) -> Response:
+        payload = json.loads(await request.body())
+        text = "|".join(
+            [
+                str(request.path_params.get("id", "")),
+                request.query_params.get("q", ""),
+                request.headers.get("x-token", ""),
+                str(payload.get("name", "")),
+            ]
+        )
+        return Response(text.encode())
+
+    app = PbootApp(routes=[Route("/bind/{id}", bind_endpoint, methods=["POST"])])
+    client = test_client_factory(app, headers={"x-token": "tk"})
+
+    response = client.post("/bind/7?q=hello", json={"name": "abc"})
+    assert response.status_code == 200
+    assert response.content == b"7|hello|tk|abc", response.content
+
+
+# ---------- W18 SSE ----------
+
+
+def test_w18_sse_frame_format(test_client_factory: TestClientFactory) -> None:
+    """id / event / data 各占一行 ✓，帧间空行分隔 ✓。"""
+    from pboot.kernel.responses import StreamingResponse
+
+    async def sse_endpoint(request: Request) -> Response:
+        async def gen():
+            yield b"event: tick\nid: 7\ndata: hello\n\n"
+
+        return StreamingResponse(gen(), media_type="text/event-stream")
+
+    app = PbootApp(routes=[Route("/sse", sse_endpoint, methods=["GET"])])
+    client = test_client_factory(app)
+
+    body = client.get("/sse").content
+    assert b"event: tick\n" in body, body
+    assert b"id: 7\n" in body, body
+    assert b"data: hello\n" in body, body
+    assert body.endswith(b"\n\n"), body
+
+
+# ---------- W19 WebSocket ----------
+
+
+def test_w19_websocket_echo(test_client_factory: TestClientFactory) -> None:
+    """握手 ✓ 文本帧原样回显 ✓。"""
+    from pboot.kernel.websockets import WebSocket
+
+    async def ws_endpoint(websocket: WebSocket) -> None:
+        await websocket.accept()
+        text = await websocket.receive_text()
+        await websocket.send_text(text)
+        await websocket.close()
+
+    app = PbootApp(routes=[])
+    app.router.add_websocket_route("/ws", ws_endpoint)
+    client = test_client_factory(app)
+
+    with client.websocket_connect("/ws") as websocket:
+        websocket.send_text("hello")
+        assert websocket.receive_text() == "hello"
+
+
+# ---------- W20 静态文件 ----------
+
+
+def test_w20_static_files(test_client_factory: TestClientFactory) -> None:
+    """ETag → 304 ✓ · Range → 206 + Content-Range ✓。"""
+    import tempfile
+    from pathlib import Path
+
+    from pboot.kernel.staticfiles import StaticFiles
+
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "a.txt").write_text("0123456789")
+        app = PbootApp()
+        app.mount("/static", StaticFiles(directory=root))
+        client = test_client_factory(app)
+
+        full = client.get("/static/a.txt")
+        assert full.status_code == 200
+        assert full.content == b"0123456789"
+        etag = full.headers["etag"]
+        assert etag
+
+        not_modified = client.get("/static/a.txt", headers={"if-none-match": etag})
+        assert not_modified.status_code == 304, not_modified.status_code
+
+        partial = client.get("/static/a.txt", headers={"range": "bytes=0-3"})
+        assert partial.status_code == 206, partial.status_code
+        assert partial.content == b"0123"
+        assert partial.headers["content-range"] == "bytes 0-3/10"
+
+
+# ---------- W24 认证 ----------
+
+
+def test_w24_security(test_client_factory: TestClientFactory) -> None:
+    """缺凭据 → 401 ✓（code=4010 ✓）；不泄漏原因 ✓。"""
+    from pboot.kernel.authentication import AuthenticationBackend, AuthenticationError
+    from pboot.kernel.middleware.authentication import AuthenticationMiddleware
+
+    class Backend(AuthenticationBackend):
+        async def authenticate(self, conn):
+            token = conn.headers.get("authorization", "")
+            if token == "Bearer good":
+                return None
+            raise AuthenticationError("token 不存在：hunter2")
+
+    app = AuthenticationMiddleware(
+        PbootApp(routes=[Route("/secure", ok_endpoint, methods=["GET"])]), backend=Backend()
+    )
+    client = test_client_factory(app)
+
+    denied = client.get("/secure")
+    assert denied.status_code == 401, denied.status_code
+    assert b"4010" in denied.content, denied.content
+    assert b"hunter2" not in denied.content, "认证失败原因泄漏了"
+

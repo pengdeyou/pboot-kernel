@@ -25,8 +25,13 @@ def blockbuster() -> Iterator[None]:
         # Python 3.15 makes ScandirIterator immutable.
         bb.functions["os.scandir"] = BlockBusterFunction(None, "os.scandir", scanned_modules="pboot.kernel")
     bb.functions["os.stat"].can_block_in("/mimetypes.py", "init")
+    # mimetypes 的懒初始化会经 isfile/isdir 摸文件系统 ✓（帧在 frozen genericpath ✓）→ 放行 ✓
+    bb.functions["os.stat"].can_block_in("<frozen genericpath>", {"isfile", "isdir"})
     bb.functions["os.stat"].can_block_in("<frozen linecache>", {"checkcache", "updatecache"})
     bb.functions["io.BufferedReader.read"].can_block_in("/pboot/kernel/testclient.py", "receive")
+    # 静态文件查找本来就是**在线程池里跑的** ✓（to_thread.run_sync ✓）→
+    # 这里的路径归一化（realpath 内部会调 abspath ✓）不算阻塞事件循环 ✓ → 放行 ✓
+    bb.functions["os.path.abspath"].can_block_in("/pboot/kernel/staticfiles.py", "lookup_path")
     bb.activate()
     try:
         yield

@@ -273,8 +273,10 @@ def test_authentication_required(test_client_factory: TestClientFactory) -> None
         assert response.status_code == 403
 
         response = client.get("/dashboard", headers={"Authorization": "basic foobar"})
-        assert response.status_code == 400
-        assert response.text == "Invalid basic auth credentials"
+        # W24：认证失败 → 401 ✓（不是 400 ✓）且**不泄漏原因** ✓
+        assert response.status_code == 401
+        assert response.json() == {"code": 4010, "message": "error"}
+        assert "Invalid basic auth credentials" not in response.text
 
 
 def test_websocket_authentication_required(
