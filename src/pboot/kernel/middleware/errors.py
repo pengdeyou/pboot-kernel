@@ -8,7 +8,7 @@ import traceback
 from pboot.kernel._utils import is_async_callable
 from pboot.kernel.concurrency import run_in_threadpool
 from pboot.kernel.requests import Request
-from pboot.kernel.responses import HTMLResponse, PlainTextResponse, Response
+from pboot.kernel.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from pboot.kernel.types import ASGIApp, ExceptionHandler, Message, Receive, Scope, Send
 
 STYLES = """
@@ -256,4 +256,10 @@ class ServerErrorMiddleware:
         return PlainTextResponse(content, status_code=500)
 
     def error_response(self, request: Request, exc: Exception) -> Response:
-        return PlainTextResponse("Internal Server Error", status_code=500)
+        """默认的 500 响应（行为规范 W08 ✓）。
+
+        **统一外壳** ✓：``{"code":5000,"message":"内部错误"}`` ✓
+        —— 4 位码 ✓（前 3 位是 HTTP 状态 ✓）
+        —— **不出现异常细节** ✓（细节只进日志 ✓）。
+        """
+        return JSONResponse({"code": 5000, "message": "内部错误"}, status_code=500)

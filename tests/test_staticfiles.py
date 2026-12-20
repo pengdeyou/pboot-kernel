@@ -534,7 +534,8 @@ def test_staticfiles_unhandled_os_error_returns_500(
 
     response = client.get("/example.txt")
     assert response.status_code == 500
-    assert response.text == "Internal Server Error"
+    # 行为规范 W08 ✓：统一外壳 ✓（4 位码 ✓ 前 3 位是 HTTP 状态 ✓）不泄漏细节 ✓
+    assert response.json() == {"code": 5000, "message": "内部错误"}
 
 
 def test_staticfiles_follows_symlinks(tmpdir: Path, test_client_factory: TestClientFactory) -> None:

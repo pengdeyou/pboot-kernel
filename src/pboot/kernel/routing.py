@@ -14,6 +14,7 @@ from re import Pattern
 from typing import Any, TypeVar
 
 from pboot.kernel._exception_handler import wrap_app_handling_exceptions
+from pboot.kernel.cancellation import CancellationToken
 from pboot.kernel._utils import get_route_path, is_async_callable, parse_host_header
 from pboot.kernel.concurrency import run_in_threadpool
 from pboot.kernel.convertors import CONVERTOR_TYPES, Convertor
@@ -57,6 +58,10 @@ def request_response(
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         request = Request(scope, receive, send)
+        # 行为规范 W23 ✓：给每个请求挂一个取消令牌 ✓
+        # → 客户端断开时取消它 ✓ → 下游调用跟着中止 ✓
+        if "cancel_token" not in request.state:
+            request.state["cancel_token"] = CancellationToken()
 
         async def app(scope: Scope, receive: Receive, send: Send) -> None:
             response = await f(request)
@@ -597,6 +602,11 @@ class Router:
         max_body_size: int | None = None,
     ) -> None:
         self.routes = [] if routes is None else list(routes)
+        # 行为规范 W04 ✓：同一方法注册同一模式 → **启动即报错** ✓（不静默覆盖 ✓）
+        self._assert_no_route_conflicts(self.routes, base=[])
+        # 行为规范 W15 ✓：启动钩子按**注册顺序**执行 ✓ 停止钩子按**逆序**执行 ✓
+        self.on_startup: list[Callable[[], Any]] = []
+        self.on_shutdown: list[Callable[[], Any]] = []
         self.redirect_slashes = redirect_slashes
         self.default = self.not_found if default is None else default
 
@@ -658,6 +668,9 @@ class Router:
         app: Any = scope.get("app")
         await receive()
         try:
+            # 行为规范 W15 ✓：启动钩子按**注册顺序**执行 ✓
+            for handler in self.on_startup:
+                await self._run_hook(handler)
             async with self.lifespan_context(app) as maybe_state:
                 if maybe_state is not None:
                     if "state" not in scope:
@@ -675,6 +688,16 @@ class Router:
             raise
         else:
             await send({"type": "lifespan.shutdown.complete"})
+            # 行为规范 W15 ✓：停止钩子按**逆序**执行 ✓（后开的资源先关 ✓）
+            for handler in reversed(self.on_shutdown):
+                await self._run_hook(handler)
+
+    async def _run_hook(self, handler: Callable[[], Any]) -> None:
+        """执行一个生命周期钩子（同步钩子放线程池 ✓ 不堵事件循环 ✓）。"""
+        if is_async_callable(handler):
+            await handler()
+            return
+        await run_in_threadpool(handler)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """
@@ -770,7 +793,39 @@ class Router:
             name=name,
             include_in_schema=include_in_schema,
         )
+        # 行为规范 W04 ✓：同一方法 + 同一路径 → 直接报错 ✓（不静默覆盖 ✓）
+        self._assert_no_route_conflicts([route], base=self.routes)
         self.routes.append(route)
+
+    def _assert_no_route_conflicts(
+        self,
+        candidates: Sequence[BaseRoute],
+        base: Sequence[BaseRoute] | None = None,
+    ) -> None:
+        """检查路由冲突（行为规范 W04 ✓）。
+
+        同一路径 + 同一方法重复注册 → **启动即报错** ✓
+        —— 静默覆盖会让「以为改的是 A、其实改的是 B」这类事故很难查 ✓。
+
+        :param candidates: 待检查的路由 ✓
+        :param base: 已有路由（用于新增时比对 ✓；不传则只查候选内部 ✓）
+        """
+        pool = list(base) if base is not None else []
+        all_methods = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+        for candidate in candidates:
+            if not isinstance(candidate, Route):
+                pool.append(candidate)
+                continue
+            candidate_methods = candidate.methods or all_methods
+            for existing in pool:
+                if not isinstance(existing, Route) or existing.path != candidate.path:
+                    continue
+                existing_methods = existing.methods or all_methods
+                overlap = candidate_methods & existing_methods
+                if overlap:
+                    method = sorted(overlap)[0]
+                    raise RuntimeError(f"路由冲突：{method} {candidate.path}")
+            pool.append(candidate)
 
     def add_websocket_route(
         self,

@@ -129,6 +129,20 @@ class PbootApp:
             self.middleware_stack = self.build_middleware_stack()
         await self.middleware_stack(scope, receive, send)
 
+    def on_startup(self, handler: Callable[[], Any]) -> None:
+        """注册启动钩子（行为规范 W15 ✓ —— 按注册顺序执行 ✓）。
+
+        :param handler: 钩子（同步 / 异步都行 ✓ 同步钩子放线程池 ✓）
+        """
+        self.router.on_startup.append(handler)
+
+    def on_shutdown(self, handler: Callable[[], Any]) -> None:
+        """注册停止钩子（行为规范 W15 ✓ —— 按**逆序**执行 ✓）。
+
+        :param handler: 钩子（同步 / 异步都行 ✓）
+        """
+        self.router.on_shutdown.append(handler)
+
     def mount(self, path: str, app: ASGIApp, name: str | None = None) -> None:
         self.router.mount(path, app=app, name=name)  # pragma: no cover
 

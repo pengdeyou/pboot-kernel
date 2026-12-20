@@ -82,7 +82,7 @@ def test_quoting_redirect_response(test_client_factory: TestClientFactory) -> No
     client = test_client_factory(app)
     response = client.get("/redirect")
     assert response.text == "hello, world"
-    assert response.url == "http://testserver/I%20%E2%99%A5%20Starlette/"
+    assert response.url == "http://testserver/I%20%E2%99%A5%20PbootApp/"
 
 
 def test_redirect_response_content_length_header(
