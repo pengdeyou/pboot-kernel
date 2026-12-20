@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.2.0
+
+-   **新增 FastAPI 风格的 API 层**（`pboot/kernel/api.py` ✓）—— pboot **24/24 全覆盖** ✓
+    -   `Model` / `Field` ✓：**声明式模型** ✓ 约束（`required` / `min` / `max` /
+        `pattern` / `oneof` / `email` ✓）→ 任一不满足就是 **422** ✓ 消息带**字段名** ✓
+    -   `APIRouter` ✓：装饰器式路由 ✓（`@router.get("/items/{item_id}")` ✓）
+        → **自动绑定** ✓（path / query / body 三处来源 ✓ 按**类型注解**决定 ✓）
+        → **自动转换** ✓（`int` / `float` / `bool` / `str` ✓ 转不了就 **422** ✓）
+        → **缺省值** ✓（参数缺失用默认值 ✓ 参数存在**不覆盖**显式值 ✓）
+    -   **OpenAPI** ✓：由路由定义**本身**生成 ✓（`/openapi.json` ✓ 路径参数进
+        `parameters` ✓ 请求体与响应 schema 来自类型注解 ✓）
+    -   `ValidationError` / `APIError` ✓（错误体与 FastAPI 对齐 ✓）
+-   测试 `tests/test_web_behavior_api.py`（9 项 ✓）→ **1532 项全绿** ✓（+2 xfailed ✓）
+
 ## 4.1.0
 
 -   **W 规范第二轮**（行为规范 W01~W24 ✓）：补齐 **W04 / W08 / W15 / W23** ✓ → **21/24** ✓
