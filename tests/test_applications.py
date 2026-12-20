@@ -310,6 +310,8 @@ def test_routes() -> None:
             "{subdomain}.example.org",
             app=Router(routes=[Route("/", endpoint=custom_subdomain)]),
         ),
+        # 应用内置的 /ready 就绪探针（行为规范 W16 ✓ 排最后 ✓）
+        Route("/ready", endpoint=app.routes[-1].endpoint, methods=["GET", "HEAD"]),
     ]
 
 

@@ -9,8 +9,8 @@ from pboot.kernel.middleware.body_limit import RequestBodyLimitMiddleware
 from pboot.kernel.middleware.errors import ServerErrorMiddleware
 from pboot.kernel.middleware.exceptions import ExceptionMiddleware
 from pboot.kernel.requests import Request
-from pboot.kernel.responses import Response
-from pboot.kernel.routing import BaseRoute, Router
+from pboot.kernel.responses import JSONResponse, Response
+from pboot.kernel.routing import BaseRoute, Route, Router
 from pboot.kernel.types import ASGIApp, ExceptionHandler, Lifespan, Receive, Scope, Send
 
 AppType = TypeVar("AppType", bound="PbootApp")
@@ -56,9 +56,43 @@ class PbootApp:
         self.state = State()
         self.router = Router(routes, lifespan=lifespan)
         self.max_body_size = max_body_size
+        # 排水期标志（收到停机信号后、真正停机前）
+        self._draining = False
+        self._register_ready_route()
         self.exception_handlers = {} if exception_handlers is None else dict(exception_handlers)
         self.user_middleware = [] if middleware is None else list(middleware)
         self.middleware_stack: ASGIApp | None = None
+
+    def _register_ready_route(self) -> None:
+        """注册内置的 ``/ready`` 就绪探针（行为规范 W16）。
+
+        存活探针是 ``/health``（由使用者自行提供）；
+        ``/ready`` 是**就绪**探针（能接流量吗）——
+        排水期它返回 503，让负载均衡先摘流量。
+        """
+
+        async def ready(request: Request) -> Response:
+            if self._draining:
+                return JSONResponse({"status": "draining"}, status_code=503)
+            return JSONResponse({"status": "ready"})
+
+        self.router.routes.append(Route("/ready", ready, methods=["GET"]))
+
+    def drain(self, seconds: float = 3.0) -> None:
+        """进入排水期（行为规范 W16）。
+
+        收到停机信号后**先**进入排水：``/ready`` 返回 503，
+        让负载均衡把流量摘走，**再**真正停机。
+        直接断连接会让在途请求被硬切 —— 排水期就是给它们留的窗口。
+
+        :param seconds: 排水秒数（只用于日志提示，等待由调用方负责）
+        """
+        self._draining = True
+
+    @property
+    def is_draining(self) -> bool:
+        """是否处于排水期。"""
+        return self._draining
 
     def build_middleware_stack(self) -> ASGIApp:
         debug = self.debug
