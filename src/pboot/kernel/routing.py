@@ -694,18 +694,28 @@ class Router:
 
         partial = None
 
-        for route in self.routes:
-            # Determine if any route matches the incoming scope,
-            # and hand over to the matching route if found.
-            match, child_scope = route.matches(scope)
-            if match is Match.FULL:
-                scope["route"] = route
-                scope.update(child_scope)
-                await route.handle(scope, receive, send)
-                return
-            elif match is Match.PARTIAL and partial is None:
-                partial = route
-                partial_scope = child_scope
+        # **静态路由优先于参数路由**（行为规范 W01 ✓）
+        # 两轮扫描：先找没有占位符的 ✓ 再找带占位符的 ✓
+        # —— 否则 /users/me 会被先注册的 /users/{id} 抢走 ✗
+        for want_param in (False, True):
+            for route in self.routes:
+                is_param = "{" in getattr(route, "path", "")
+                if is_param != want_param:
+                    continue
+                # Determine if any route matches the incoming scope,
+                # and hand over to the matching route if found.
+                match, child_scope = route.matches(scope)
+                if match is Match.FULL:
+                    scope["route"] = route
+                    scope.update(child_scope)
+                    await route.handle(scope, receive, send)
+                    return
+                elif match is Match.PARTIAL and partial is None:
+                    partial = route
+                    partial_scope = child_scope
+            if partial is not None:
+                # 已经找到部分匹配（405 的来源 ✓）→ 不用再扫参数路由 ✓
+                break
 
         if partial is not None:
             #  Handle partial matches. These are cases where an endpoint is

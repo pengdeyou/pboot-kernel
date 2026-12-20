@@ -220,7 +220,10 @@ def test_router(client: TestClient) -> None:
 
     response = client.get("/users/nomatch")
     assert response.status_code == 200
-    assert response.text == "User nomatch"
+    # **静态路由优先于参数路由** ✓（行为规范 W01 ✓）
+    # —— 与 Starlette 的「按注册顺序」不同 ✗（那是 fork 的语义分叉 ✓）
+    # → "/nomatch" 命中静态路由 ✓ 不再落到 "/{username}" ✓
+    assert response.text == "User fixed no match"
 
     response = client.get("/static/123")
     assert response.status_code == 200
