@@ -12,6 +12,46 @@ pboot 自己的 **ASGI 内核**：路由（前缀树）、中间件栈、请求/
 | 运行时依赖 | `pboot-aio`、`pboot-typing`、`pboot-view` |
 | 许可 | BSD-3-Clause |
 
+## 分布式事务 / 锁（分布式锁 + TCC + Saga）
+
+`pboot/kernel/distributed/` ✓ —— 与 Go / Java / PHP / Rust **同口径** ✓
+（家族规范 `gboot-cloud/docs/DISTRIBUTED-BEHAVIOR.md` 的 D01~D20 ✓）。
+
+| 组件 | 类 | 关键口径 |
+|---|---|---|
+| 分布式锁 | `MemoryLock` | **不可重入** ✓ · TTL 到期自动释放 ✓ · 释放恰好一次 ✓ · `expire()` 手动推进租约 ✓ |
+| TCC | `Tcc` | Try/Confirm/Cancel ✓ · Cancel 逆序 ✓ · 幂等重放 ✓ · 阶段日志 ✓ |
+| Saga | `Saga` | 逆序补偿 ✓ · 补偿不完整报 **partial** ✓ · 补偿幂等 ✓ |
+| 事务日志 | `MemoryTxLog` | 每个阶段都记 ✓ · 终态也记 ✓ |
+
+```python
+from pboot.kernel.distributed import Tcc
+
+tcc = Tcc("order").participant("stock", try_fn, confirm_fn, cancel_fn)
+state, error = tcc.execute("tx-1")   # committed / rolled-back ✓
+```
+
+## 链路追踪（W3C Trace Context）
+
+`pboot/kernel/observe/` ✓ —— 与 Go / Java / PHP / Rust **同口径** ✓
+（家族规范 `gboot-cloud/docs/TRACE-BEHAVIOR.md` 的 T01~T20 ✓）。
+
+| 组件 | 类 | 关键口径 |
+|---|---|---|
+| 上下文 | `TraceContext` | `traceparent` 解析与格式化 ✓ · 全零非法 ✓ · 版本处理 ✓ |
+| baggage | `Baggage` | 透传业务上下文 ✓ · 按 key 排序输出 ✓ |
+| 段 | `Span` | 属性覆盖写 ✓ · 结束后禁写 ✓ · 错误标记 ✓ |
+| 追踪器 | `Tracer` | 入站提取 ✓ · 采样以入站为准 ✓ · **不采样仍返回段** ✓ |
+
+```python
+from pboot.kernel.observe import Tracer
+
+tracer = Tracer("shop")
+span = tracer.start_request("GET /order", traceparent)
+span.attribute("user.id", "u1")
+tracer.end(span)
+```
+
 ## 微服务治理（熔断 / 限流 / 舱壁 / 重试）
 
 `pboot/kernel/resilience/` ✓ —— 与 Go / Java / PHP / Rust **同口径** ✓
