@@ -12,6 +12,31 @@ pboot 自己的 **ASGI 内核**：路由（前缀树）、中间件栈、请求/
 | 运行时依赖 | `pboot-aio`、`pboot-typing`、`pboot-view` |
 | 许可 | BSD-3-Clause |
 
+## 微服务治理（熔断 / 限流 / 舱壁 / 重试）
+
+`pboot/kernel/resilience/` ✓ —— 与 Go / Java / PHP / Rust **同口径** ✓
+（家族规范 `gboot-cloud/docs/RESILIENCE-BEHAVIOR.md` 的 M01~M20 ✓）。
+
+| 组件 | 类 | 关键口径 |
+|---|---|---|
+| 熔断 | `Breaker` | **失败率 + 最小调用数**判定 ✓（不是连续失败计数 ✓）· 三态 closed/open/half-open ✓ |
+| 限流 | `Limiter` | 令牌桶 ✓ 按 key 隔离 ✓ 桶数有上限 ✓ |
+| 舱壁 | `Bulkhead` | 并发上限 ✓ 满了直接拒 ✓ 手动 acquire/release ✓ |
+| 重试 | `Retry` | **总尝试次数**（含首次 ✓）· 只重试幂等操作 ✓ 退避递增 ✓ |
+
+```python
+from pboot.kernel.resilience import Breaker, Limiter
+
+breaker = Breaker()          # 50% / 20 次 / 10 秒 / 3 个探针 ✓
+if breaker.allow():
+    try:
+        result = call_downstream()
+        breaker.record_success()
+    except Exception:
+        breaker.record_failure()
+        raise
+```
+
 ## 在 pboot 栈中的位置
 
 ```
