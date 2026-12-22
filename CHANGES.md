@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.2.1
+
+-   **请求体缓冲键收敛为常量**：新增 `pboot.kernel.requests.BUFFERED_BODY_KEY`
+    （`"pboot_buffered_body"`），中间件把整份请求体读进内存后挂在这个 scope 键上。
+-   **`Request.stream()` 优先取 scope 里的缓冲体**：只要 scope 带这个键且本次请求还没
+    读过 body，就直接用它，**不再碰 `receive`**。`receive` 是单次消费的通道，还有别的
+    使用者在等它（`StreamingResponse` / `FileResponse` 在 ASGI spec < 2.4 时会起一个
+    `listen_for_disconnect` 循环等 `http.disconnect`）——谁把 body 读走的同时又把
+    `receive` 换成一个立刻返回的转发通道，那个循环就会空转把事件循环饿死。这条保护让
+    "缓冲过 body"的请求在框架内部任何位置再读 body 都走内存，不会动 `receive`。
+
 ## 4.2.0
 
 -   **新增 FastAPI 风格的 API 层**（`pboot/kernel/api.py` ✓）—— pboot **24/24 全覆盖** ✓

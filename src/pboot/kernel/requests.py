@@ -25,6 +25,12 @@ if sys.version_info >= (3, 13):  # pragma: no cover
 else:  # pragma: no cover
     from pboot.typing import TypeVar
 
+#: 中间件把请求体整个读进内存后放在 ``scope`` 里的键。有这个键时
+#: :meth:`Request.stream` / :meth:`Request.body` 直接取字节，不再碰 ``receive``
+#: ——``receive`` 是单次消费的通道，留给"等 ``http.disconnect``"的人（流式响应
+#: 在 ASGI spec < 2.4 时会起一个这样的协程）。
+BUFFERED_BODY_KEY = "pboot_buffered_body"
+
 SERVER_PUSH_HEADERS_TO_COPY = {
     "accept",
     "accept-encoding",
@@ -223,6 +229,11 @@ class Request(HTTPConnection[StateT]):
         return self._receive
 
     async def stream(self) -> AsyncGenerator[bytes, None]:
+        if not hasattr(self, "_body"):
+            buffered = self.scope.get(BUFFERED_BODY_KEY)
+            if buffered is not None:
+                self._body = buffered
+                self._stream_consumed = True
         if hasattr(self, "_body"):
             yield self._body
             yield b""
