@@ -1,7 +1,7 @@
 """事件循环阻塞监测的单元测试。
 
-用「真实阻塞事件循环」来验证：watchdog 必须在阻塞期结束后立刻报出这段
-阻塞时长，并带上当时在跑的协程栈——线上就是靠这条日志定位到具体行号的。
+核心诉求：真的把事件循环卡住时，watchdog 必须报出阻塞时长，并直接指到
+「事件循环线程当时在执行哪一行」——线上 2026-12-25 就是靠这条日志定位的。
 """
 import asyncio
 import logging
@@ -12,45 +12,86 @@ import pytest
 from pboot.kernel.loopwatch import LoopLagWatchdog, install
 
 
-def test_watchdog_warns_when_loop_blocked(caplog: pytest.LogCaptureFixture) -> None:
-    """占用事件循环 150ms，必须报出一次超过 50ms 的阻塞。"""
+def _warnings(caplog) -> list:
+    return [r.getMessage() for r in caplog.records if "事件循环被阻塞" in r.getMessage()]
+
+
+def test_reports_block_location(caplog: pytest.LogCaptureFixture) -> None:
+    """卡住 400ms，必须报出时长，且栈里点到发生阻塞的那一行（本文件）。"""
+    seen: list = []
 
     async def _main() -> None:
-        watchdog = LoopLagWatchdog(threshold_ms=50, interval=0.01)
-        task = asyncio.ensure_future(watchdog.run())
+        watchdog = LoopLagWatchdog(
+            threshold_ms=80, interval=0.01, sample_interval=0.02, cooldown=0.0
+        ).attach()
         await asyncio.sleep(0.05)
-        time.sleep(0.15)  # 模拟 async 端点里的同步阻塞调用
-        await asyncio.sleep(0.05)
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
-        assert watchdog.max_lag_ms >= 50
+        time.sleep(0.4)  # ← 就是这一行阻塞了事件循环
+        await asyncio.sleep(0.25)
+        watchdog.stop()
+        seen.append(watchdog.max_lag_ms)
 
     with caplog.at_level(logging.WARNING, logger="pboot.loopwatch"):
         asyncio.run(_main())
 
-    assert any("事件循环被阻塞" in record.getMessage() for record in caplog.records)
+    messages = _warnings(caplog)
+    assert messages, "阻塞未被报出"
+    text = "\n".join(messages)
+    assert "事件循环线程当时在执行" in text
+    assert "test_loopwatch.py" in text, "没有指到阻塞代码所在文件：\n" + text
+    assert "in _main" in text
+    assert seen and seen[0] >= 80
 
 
-def test_watchdog_quiet_on_healthy_loop(caplog: pytest.LogCaptureFixture) -> None:
-    """正常 sleep 不会被误报。"""
+def test_quiet_on_healthy_loop(caplog: pytest.LogCaptureFixture) -> None:
+    """正常 sleep / await 不会被误报。"""
 
     async def _main() -> None:
-        watchdog = LoopLagWatchdog(threshold_ms=200, interval=0.01)
-        task = asyncio.ensure_future(watchdog.run())
-        await asyncio.sleep(0.1)
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
+        watchdog = LoopLagWatchdog(
+            threshold_ms=200, interval=0.01, sample_interval=0.02
+        ).attach()
+        for _ in range(5):
+            await asyncio.sleep(0.05)
+        watchdog.stop()
 
     with caplog.at_level(logging.WARNING, logger="pboot.loopwatch"):
         asyncio.run(_main())
 
-    assert not [r for r in caplog.records if "事件循环被阻塞" in r.getMessage()]
+    assert not _warnings(caplog)
+
+
+def test_cooldown_dedupes_same_block(caplog: pytest.LogCaptureFixture) -> None:
+    """一次长阻塞只报一次，不刷屏。"""
+
+    async def _main() -> None:
+        watchdog = LoopLagWatchdog(
+            threshold_ms=80, interval=0.01, sample_interval=0.02, cooldown=10.0
+        ).attach()
+        await asyncio.sleep(0.05)
+        time.sleep(0.5)
+        await asyncio.sleep(0.05)
+        watchdog.stop()
+
+    with caplog.at_level(logging.WARNING, logger="pboot.loopwatch"):
+        asyncio.run(_main())
+
+    assert len(_warnings(caplog)) == 1
+
+
+def test_stop_stops_reporting(caplog: pytest.LogCaptureFixture) -> None:
+    """stop() 之后即使再阻塞也不再报。"""
+
+    async def _main() -> None:
+        watchdog = LoopLagWatchdog(
+            threshold_ms=80, interval=0.01, sample_interval=0.02, cooldown=0.0
+        ).attach()
+        await asyncio.sleep(0.05)
+        watchdog.stop()
+        time.sleep(0.4)
+
+    with caplog.at_level(logging.WARNING, logger="pboot.loopwatch"):
+        asyncio.run(_main())
+
+    assert not _warnings(caplog)
 
 
 def test_install_disabled_by_env(monkeypatch: pytest.MonkeyPatch) -> None:
