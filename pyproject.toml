@@ -1,6 +1,6 @@
 [project]
 name = "pboot-kernel"
-version = "4.2.1"
+version = "4.2.2"
 description = "The ASGI kernel of the pboot stack: routing, middleware, requests, responses, test client."
 readme = "README.md"
 license = "BSD-3-Clause"
