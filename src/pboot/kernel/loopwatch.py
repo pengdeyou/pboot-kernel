@@ -151,5 +151,9 @@ def install(
         LoopLagWatchdog(th, interval, stacks).run(), name="pboot-loopwatch"
     )
     setattr(loop, _ATTR, task)
-    logger.debug("[pboot] 事件循环阻塞监测已开启，阈值 %d ms", th)
+    # 用 print 而不是 logger.debug：启动期 logging 未必配好，这条要能在服务日志里看到
+    print(
+        "[pboot] 事件循环阻塞监测已开启（阈值 %d ms，PBOOT_LOOP_LAG_WARN_MS=0 关闭）" % th,
+        flush=True,
+    )
     return task
